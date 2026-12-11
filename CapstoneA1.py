@@ -20,12 +20,13 @@ st.set_page_config(
 )
 
 # ==========================================
-# 2. CUSTOM CSS UNTUK TAMPILAN SEPERTI REFERENSI
+# 2. CUSTOM CSS DENGAN KONTRAS FONT TINGGI
 # ==========================================
 st.markdown("""
 <style>
     .stApp {
-        background-color: #eef2f6;
+        background-color: #eef2f6 !important;
+        color: #142638 !important;
         font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     }
     .block-container {
@@ -36,7 +37,7 @@ st.markdown("""
     .main-title {
         font-size: 2.1rem;
         font-weight: 800;
-        color: #142638;
+        color: #142638 !important;
         letter-spacing: -0.5px;
         margin-bottom: 2px;
         line-height: 1.2;
@@ -44,27 +45,35 @@ st.markdown("""
     .sub-title {
         font-size: 0.92rem;
         font-weight: 600;
-        color: #334155;
+        color: #334155 !important;
         margin-bottom: 14px;
     }
+    /* Perbaikan kontras teks pada Tab Navigasi */
     .stTabs [data-baseweb="tab-list"] {
         gap: 24px;
-        border-bottom: 1px solid #cbd5e1;
+        border-bottom: 2px solid #cbd5e1;
         margin-bottom: 18px;
     }
     .stTabs [data-baseweb="tab"] {
-        height: 38px;
-        background-color: transparent;
-        border: none;
-        color: #64748b;
-        font-weight: 600;
-        font-size: 0.95rem;
+        height: 40px;
+        background-color: transparent !important;
+        border: none !important;
         padding: 0 4px 8px 4px;
     }
-    .stTabs [aria-selected="true"] {
-        color: #142638 !important;
+    .stTabs [data-baseweb="tab"] p,
+    .stTabs [data-baseweb="tab"] span,
+    .stTabs [data-baseweb="tab"] {
+        color: #475569 !important;
+        font-weight: 700 !important;
+        font-size: 0.98rem !important;
+    }
+    .stTabs [aria-selected="true"],
+    .stTabs [aria-selected="true"] p,
+    .stTabs [aria-selected="true"] span {
+        color: #0f172a !important;
         border-bottom: 3px solid #142638 !important;
     }
+    /* Kartu Parameter Atas */
     .sensor-card {
         background-color: #ffffff;
         border-radius: 12px;
@@ -79,7 +88,7 @@ st.markdown("""
         align-items: center;
         font-weight: 800;
         font-size: 1.02rem;
-        color: #142638;
+        color: #142638 !important;
         margin-bottom: 4px;
     }
     .card-body {
@@ -91,7 +100,7 @@ st.markdown("""
     .card-value {
         font-size: 2.15rem;
         font-weight: 800;
-        color: #142638;
+        color: #142638 !important;
         letter-spacing: -0.5px;
         padding-right: 8px;
     }
@@ -100,16 +109,17 @@ st.markdown("""
         justify-content: space-between;
         font-size: 0.80rem;
         font-weight: 700;
-        color: #334155;
+        color: #334155 !important;
         border-top: 1px solid #f1f5f9;
         padding-top: 8px;
     }
-    .status-ok { color: #1e8449; }
-    .status-warn { color: #c0392b; }
+    .status-ok { color: #1e8449 !important; }
+    .status-warn { color: #c0392b !important; }
 
+    /* Banner Status Utama */
     .status-banner-ok {
         background-color: #229954;
-        color: #ffffff;
+        color: #ffffff !important;
         border-radius: 10px;
         padding: 16px 20px;
         text-align: center;
@@ -118,7 +128,7 @@ st.markdown("""
     }
     .status-banner-bad {
         background-color: #c0392b;
-        color: #ffffff;
+        color: #ffffff !important;
         border-radius: 10px;
         padding: 16px 20px;
         text-align: center;
@@ -128,11 +138,13 @@ st.markdown("""
     .banner-main {
         font-size: 1.45rem;
         font-weight: 800;
+        color: #ffffff !important;
         letter-spacing: 0.3px;
     }
     .banner-sub {
         font-size: 0.90rem;
         font-weight: 500;
+        color: #ffffff !important;
         opacity: 0.95;
         margin-top: 2px;
     }
@@ -145,13 +157,13 @@ st.markdown("""
     .rec-arrow {
         font-size: 1.7rem;
         font-weight: 800;
-        color: #229954;
+        color: #229954 !important;
         line-height: 1;
     }
     .rec-box-ok {
         flex: 1;
         background-color: #229954;
-        color: #ffffff;
+        color: #ffffff !important;
         border-radius: 8px;
         padding: 10px 18px;
         font-size: 0.88rem;
@@ -161,7 +173,7 @@ st.markdown("""
     .rec-box-bad {
         flex: 1;
         background-color: #c0392b;
-        color: #ffffff;
+        color: #ffffff !important;
         border-radius: 8px;
         padding: 10px 18px;
         font-size: 0.88rem;
@@ -178,7 +190,7 @@ st.markdown("""
     .chart-title {
         font-size: 1.05rem;
         font-weight: 800;
-        color: #142638;
+        color: #142638 !important;
         margin-bottom: 4px;
     }
 </style>
@@ -359,7 +371,7 @@ try:
                 <div class="banner-sub">{terbaru['Status_Teks']} (Permenkes No. 2 Tahun 2023)</div>
             </div>
             <div class="rec-row">
-                <div class="rec-arrow" style="color:#c0392b;">↳</div>
+                <div class="rec-arrow" style="color:#c0392b !important;">↳</div>
                 <div class="rec-box-bad">REKOMENDASI: LAKUKAN PENYARINGAN / FILTRASI SEBELUM DIGUNAKAN UNTUK KEPERLUAN DOMESTIK DAN PERIKSA KONDISI SUMUR.</div>
             </div>
             """, unsafe_allow_html=True)
@@ -397,14 +409,36 @@ try:
                 margin=dict(l=10, r=10, t=30, b=10),
                 plot_bgcolor="white",
                 paper_bgcolor="white",
-                legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5),
+                font=dict(color="#142638", size=12),
+                legend=dict(
+                    orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5,
+                    font=dict(color="#142638", size=12)
+                ),
                 hovermode="x unified"
             )
-            fig_ec_tds.update_xaxes(showgrid=False, tickformat="%d %b %H:%M")
-            fig_ec_tds.update_yaxes(title_text="EC µS/cm", range=[0, 1200], gridcolor="#e2e8f0", secondary_y=False)
-            fig_ec_tds.update_yaxes(title_text="TDS ppm", range=[0, 600], showgrid=False, secondary_y=True)
+            fig_ec_tds.update_xaxes(
+                showgrid=False,
+                tickformat="%d %b %H:%M",
+                tickfont=dict(color="#142638", size=11)
+            )
+            fig_ec_tds.update_yaxes(
+                title_text="EC µS/cm",
+                title_font=dict(color="#142638", size=12),
+                tickfont=dict(color="#142638", size=11),
+                range=[0, 1200],
+                gridcolor="#e2e8f0",
+                secondary_y=False
+            )
+            fig_ec_tds.update_yaxes(
+                title_text="TDS ppm",
+                title_font=dict(color="#142638", size=12),
+                tickfont=dict(color="#142638", size=11),
+                range=[0, 600],
+                showgrid=False,
+                secondary_y=True
+            )
 
-            st.plotly_chart(fig_ec_tds, use_container_width=True)
+            st.plotly_chart(fig_ec_tds, use_container_width=True, theme=None)
             st.markdown('</div>', unsafe_allow_html=True)
 
         with g_kanan:
@@ -423,13 +457,24 @@ try:
                 margin=dict(l=10, r=10, t=30, b=10),
                 plot_bgcolor="white",
                 paper_bgcolor="white",
+                font=dict(color="#142638", size=12),
                 showlegend=False,
                 hovermode="x unified"
             )
-            fig_turb.update_xaxes(showgrid=False, tickformat="%d %b %H:%M")
-            fig_turb.update_yaxes(title_text="NTU", range=[0, 6], gridcolor="#e2e8f0")
+            fig_turb.update_xaxes(
+                showgrid=False,
+                tickformat="%d %b %H:%M",
+                tickfont=dict(color="#142638", size=11)
+            )
+            fig_turb.update_yaxes(
+                title_text="NTU",
+                title_font=dict(color="#142638", size=12),
+                tickfont=dict(color="#142638", size=11),
+                range=[0, 6],
+                gridcolor="#e2e8f0"
+            )
 
-            st.plotly_chart(fig_turb, use_container_width=True)
+            st.plotly_chart(fig_turb, use_container_width=True, theme=None)
             st.markdown('</div>', unsafe_allow_html=True)
 
     with tab_detail:
