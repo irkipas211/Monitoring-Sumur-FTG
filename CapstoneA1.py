@@ -20,11 +20,12 @@ st.set_page_config(
 )
 
 # ==========================================
-# 2. CUSTOM CSS DENGAN KONTRAS FONT TINGGI
+# 2. CUSTOM CSS DENGAN KONTRAS & KARTU RAPI
 # ==========================================
 st.markdown("""
 <style>
-    .stApp {
+    /* Paksa latar terang & teks gelap di seluruh aplikasi */
+    .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {
         background-color: #eef2f6 !important;
         color: #142638 !important;
         font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
@@ -48,31 +49,59 @@ st.markdown("""
         color: #334155 !important;
         margin-bottom: 14px;
     }
-    /* Perbaikan kontras teks pada Tab Navigasi */
+
+    /* Perbaikan Total Warna Teks Tab Navigasi (Semua State) */
     .stTabs [data-baseweb="tab-list"] {
         gap: 24px;
-        border-bottom: 2px solid #cbd5e1;
+        border-bottom: 2px solid #cbd5e1 !important;
         margin-bottom: 18px;
+        background-color: transparent !important;
     }
-    .stTabs [data-baseweb="tab"] {
-        height: 40px;
+    .stTabs button[data-baseweb="tab"] {
+        height: 42px;
         background-color: transparent !important;
         border: none !important;
-        padding: 0 4px 8px 4px;
+        padding: 0 6px 8px 6px !important;
+        opacity: 1 !important;
     }
-    .stTabs [data-baseweb="tab"] p,
-    .stTabs [data-baseweb="tab"] span,
-    .stTabs [data-baseweb="tab"] {
-        color: #475569 !important;
+    .stTabs button[data-baseweb="tab"] *,
+    .stTabs button[data-baseweb="tab"] p,
+    .stTabs button[data-baseweb="tab"] span,
+    .stTabs button[data-baseweb="tab"] div {
+        color: #334155 !important;
         font-weight: 700 !important;
-        font-size: 0.98rem !important;
+        font-size: 1.0rem !important;
+        opacity: 1 !important;
     }
-    .stTabs [aria-selected="true"],
-    .stTabs [aria-selected="true"] p,
-    .stTabs [aria-selected="true"] span {
+    .stTabs button[data-baseweb="tab"]:hover * {
         color: #0f172a !important;
+    }
+    .stTabs button[data-baseweb="tab"][aria-selected="true"] {
         border-bottom: 3px solid #142638 !important;
     }
+    .stTabs button[data-baseweb="tab"][aria-selected="true"] * {
+        color: #0f172a !important;
+        font-weight: 800 !important;
+    }
+    /* Hilangkan garis merah default Streamlit di bawah tab */
+    .stTabs [data-baseweb="tab-highlight"] {
+        background-color: #142638 !important;
+    }
+
+    /* Pastikan semua subheader, teks biasa, dan tombol di dalam tab terlihat gelap */
+    .stMarkdown h1, .stMarkdown h2, .stMarkdown h3, .stMarkdown p, .stMarkdown span {
+        color: #142638 !important;
+    }
+    .stDownloadButton button, .stButton button {
+        background-color: #ffffff !important;
+        color: #142638 !important;
+        border: 1px solid #cbd5e1 !important;
+        font-weight: 700 !important;
+    }
+    .stDownloadButton button *, .stButton button * {
+        color: #142638 !important;
+    }
+
     /* Kartu Parameter Atas */
     .sensor-card {
         background-color: #ffffff;
@@ -180,18 +209,21 @@ st.markdown("""
         font-weight: 700;
         letter-spacing: 0.2px;
     }
-    .chart-box {
-        background-color: #ffffff;
-        border-radius: 12px;
-        padding: 16px 18px 8px 18px;
-        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
-        border: 1px solid #e2e8f0;
+
+    /* Kartu Putih untuk Grafik Bawah */
+    div[data-testid="stVerticalBlockBorderWrapper"] {
+        background-color: #ffffff !important;
+        border-radius: 12px !important;
+        border: 1px solid #e2e8f0 !important;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06) !important;
+        padding: 10px 14px 4px 14px !important;
     }
     .chart-title {
         font-size: 1.05rem;
         font-weight: 800;
         color: #142638 !important;
-        margin-bottom: 4px;
+        margin-bottom: 2px;
+        padding-left: 4px;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -379,103 +411,116 @@ try:
         g_kiri, g_kanan = st.columns(2)
 
         with g_kiri:
-            st.markdown('<div class="chart-box"><div class="chart-title">TREN EC DAN TDS</div>', unsafe_allow_html=True)
-            fig_ec_tds = make_subplots(specs=[[{"secondary_y": True}]])
+            with st.container(border=True):
+                st.markdown('<div class="chart-title">TREN EC DAN TDS</div>', unsafe_allow_html=True)
+                fig_ec_tds = make_subplots(specs=[[{"secondary_y": True}]])
 
-            fig_ec_tds.add_hrect(y0=600, y1=1000, fillcolor="rgba(41, 128, 185, 0.12)", line_width=0, secondary_y=False)
-            fig_ec_tds.add_hrect(y0=600, y1=800, fillcolor="rgba(39, 174, 96, 0.10)", line_width=0, secondary_y=False)
+                fig_ec_tds.add_hrect(y0=600, y1=1000, fillcolor="rgba(41, 128, 185, 0.12)", line_width=0, secondary_y=False)
+                fig_ec_tds.add_hrect(y0=600, y1=800, fillcolor="rgba(39, 174, 96, 0.10)", line_width=0, secondary_y=False)
 
-            fig_ec_tds.add_trace(
-                go.Scatter(
-                    x=df["Waktu_WIB"], y=df["EC"],
-                    mode="lines+markers", name="EC",
-                    line=dict(color="#2980b9", width=2.8, shape="spline"),
-                    marker=dict(size=6, color="#2980b9")
-                ),
-                secondary_y=False
-            )
-            fig_ec_tds.add_trace(
-                go.Scatter(
-                    x=df["Waktu_WIB"], y=df["TDS"],
-                    mode="lines+markers", name="TDS",
-                    line=dict(color="#27ae60", width=2.8, shape="spline"),
-                    marker=dict(size=6, color="#27ae60")
-                ),
-                secondary_y=True
-            )
+                fig_ec_tds.add_trace(
+                    go.Scatter(
+                        x=df["Waktu_WIB"], y=df["EC"],
+                        mode="lines+markers", name="EC",
+                        line=dict(color="#2980b9", width=2.5, shape="spline"),
+                        marker=dict(size=5, color="#2980b9")
+                    ),
+                    secondary_y=False
+                )
+                fig_ec_tds.add_trace(
+                    go.Scatter(
+                        x=df["Waktu_WIB"], y=df["TDS"],
+                        mode="lines+markers", name="TDS",
+                        line=dict(color="#27ae60", width=2.5, shape="spline"),
+                        marker=dict(size=5, color="#27ae60")
+                    ),
+                    secondary_y=True
+                )
 
-            fig_ec_tds.update_layout(
-                height=300,
-                margin=dict(l=10, r=10, t=30, b=10),
-                plot_bgcolor="white",
-                paper_bgcolor="white",
-                font=dict(color="#142638", size=12),
-                legend=dict(
-                    orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5,
-                    font=dict(color="#142638", size=12)
-                ),
-                hovermode="x unified"
-            )
-            fig_ec_tds.update_xaxes(
-                showgrid=False,
-                tickformat="%d %b %H:%M",
-                tickfont=dict(color="#142638", size=11)
-            )
-            fig_ec_tds.update_yaxes(
-                title_text="EC µS/cm",
-                title_font=dict(color="#142638", size=12),
-                tickfont=dict(color="#142638", size=11),
-                range=[0, 1200],
-                gridcolor="#e2e8f0",
-                secondary_y=False
-            )
-            fig_ec_tds.update_yaxes(
-                title_text="TDS ppm",
-                title_font=dict(color="#142638", size=12),
-                tickfont=dict(color="#142638", size=11),
-                range=[0, 600],
-                showgrid=False,
-                secondary_y=True
-            )
+                fig_ec_tds.update_layout(
+                    height=330,
+                    margin=dict(l=65, r=65, t=38, b=50),
+                    plot_bgcolor="white",
+                    paper_bgcolor="white",
+                    font=dict(color="#142638", size=12),
+                    legend=dict(
+                        orientation="h", yanchor="bottom", y=1.03, xanchor="center", x=0.5,
+                        font=dict(color="#142638", size=12)
+                    ),
+                    hovermode="x unified"
+                )
+                fig_ec_tds.update_xaxes(
+                    showgrid=False,
+                    tickformat="%H:%M<br>%d %b",
+                    nticks=6,
+                    tickfont=dict(color="#142638", size=11),
+                    automargin=True
+                )
+                fig_ec_tds.update_yaxes(
+                    title_text="EC (µS/cm)",
+                    title_font=dict(color="#142638", size=12),
+                    title_standoff=10,
+                    tickfont=dict(color="#142638", size=11),
+                    range=[0, 1200],
+                    dtick=200,
+                    gridcolor="#e2e8f0",
+                    automargin=True,
+                    secondary_y=False
+                )
+                fig_ec_tds.update_yaxes(
+                    title_text="TDS (ppm)",
+                    title_font=dict(color="#142638", size=12),
+                    title_standoff=10,
+                    tickfont=dict(color="#142638", size=11),
+                    range=[0, 600],
+                    dtick=100,
+                    showgrid=False,
+                    automargin=True,
+                    secondary_y=True
+                )
 
-            st.plotly_chart(fig_ec_tds, use_container_width=True, theme=None)
-            st.markdown('</div>', unsafe_allow_html=True)
+                st.plotly_chart(fig_ec_tds, use_container_width=True, theme=None)
 
         with g_kanan:
-            st.markdown('<div class="chart-box"><div class="chart-title">TREN KEKERUHAN</div>', unsafe_allow_html=True)
-            fig_turb = go.Figure()
-            fig_turb.add_trace(
-                go.Scatter(
-                    x=df["Waktu_WIB"], y=df["Turbidity"],
-                    mode="lines+markers", name="Turbidity",
-                    line=dict(color="#7d3c98", width=2.8, shape="spline"),
-                    marker=dict(size=6, color="#7d3c98")
+            with st.container(border=True):
+                st.markdown('<div class="chart-title">TREN KEKERUHAN</div>', unsafe_allow_html=True)
+                fig_turb = go.Figure()
+                fig_turb.add_trace(
+                    go.Scatter(
+                        x=df["Waktu_WIB"], y=df["Turbidity"],
+                        mode="lines+markers", name="Turbidity",
+                        line=dict(color="#7d3c98", width=2.5, shape="spline"),
+                        marker=dict(size=5, color="#7d3c98")
+                    )
                 )
-            )
-            fig_turb.update_layout(
-                height=300,
-                margin=dict(l=10, r=10, t=30, b=10),
-                plot_bgcolor="white",
-                paper_bgcolor="white",
-                font=dict(color="#142638", size=12),
-                showlegend=False,
-                hovermode="x unified"
-            )
-            fig_turb.update_xaxes(
-                showgrid=False,
-                tickformat="%d %b %H:%M",
-                tickfont=dict(color="#142638", size=11)
-            )
-            fig_turb.update_yaxes(
-                title_text="NTU",
-                title_font=dict(color="#142638", size=12),
-                tickfont=dict(color="#142638", size=11),
-                range=[0, 6],
-                gridcolor="#e2e8f0"
-            )
+                fig_turb.update_layout(
+                    height=330,
+                    margin=dict(l=60, r=25, t=38, b=50),
+                    plot_bgcolor="white",
+                    paper_bgcolor="white",
+                    font=dict(color="#142638", size=12),
+                    showlegend=False,
+                    hovermode="x unified"
+                )
+                fig_turb.update_xaxes(
+                    showgrid=False,
+                    tickformat="%H:%M<br>%d %b",
+                    nticks=6,
+                    tickfont=dict(color="#142638", size=11),
+                    automargin=True
+                )
+                fig_turb.update_yaxes(
+                    title_text="Kekeruhan (NTU)",
+                    title_font=dict(color="#142638", size=12),
+                    title_standoff=10,
+                    tickfont=dict(color="#142638", size=11),
+                    range=[0, 6],
+                    dtick=1,
+                    gridcolor="#e2e8f0",
+                    automargin=True
+                )
 
-            st.plotly_chart(fig_turb, use_container_width=True, theme=None)
-            st.markdown('</div>', unsafe_allow_html=True)
+                st.plotly_chart(fig_turb, use_container_width=True, theme=None)
 
     with tab_detail:
         st.subheader("Ringkasan Statistik Pengukuran")
