@@ -20,16 +20,37 @@ st.set_page_config(
 )
 
 # ==========================================
-# 2. CUSTOM CSS DENGAN KONTRAS & KARTU RAPI
+# 2. CUSTOM CSS: PAKSA MODE TERANG DI SEMUA PERANGKAT
 # ==========================================
 st.markdown("""
 <style>
-    /* Paksa latar terang & teks gelap di seluruh aplikasi */
+    /* Kunci skema warna terang pada level browser & variabel akar Streamlit */
+    :root, html, body, .stApp {
+        color-scheme: light !important;
+        --primary-color: #229954 !important;
+        --background-color: #eef2f6 !important;
+        --secondary-background-color: #ffffff !important;
+        --text-color: #142638 !important;
+        --font: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif !important;
+    }
+
     .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {
         background-color: #eef2f6 !important;
         color: #142638 !important;
         font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     }
+
+    /* Paksa ikon & teks toolbar kanan atas (Stop, Share, GitHub, dll.) tetap gelap */
+    [data-testid="stHeader"] *,
+    [data-testid="stToolbar"] *,
+    [data-testid="stDecoration"] {
+        color: #142638 !important;
+    }
+    [data-testid="stToolbar"] svg {
+        fill: #142638 !important;
+        color: #142638 !important;
+    }
+
     .block-container {
         padding-top: 3.8rem !important;
         padding-bottom: 2rem;
@@ -50,46 +71,42 @@ st.markdown("""
         margin-bottom: 14px;
     }
 
-    /* Perbaikan Total Warna Teks Tab Navigasi (Semua State) */
+    /* Kunci warna teks Tab Navigasi agar selalu kontras baik di Dark maupun Light Mode */
     .stTabs [data-baseweb="tab-list"] {
         gap: 24px;
-        border-bottom: 2px solid #cbd5e1 !important;
+        border-bottom: 1px solid #cbd5e1 !important;
         margin-bottom: 18px;
         background-color: transparent !important;
     }
     .stTabs button[data-baseweb="tab"] {
-        height: 42px;
+        height: 40px;
         background-color: transparent !important;
         border: none !important;
-        padding: 0 6px 8px 6px !important;
+        padding: 0 4px 8px 4px !important;
         opacity: 1 !important;
     }
     .stTabs button[data-baseweb="tab"] *,
     .stTabs button[data-baseweb="tab"] p,
     .stTabs button[data-baseweb="tab"] span,
     .stTabs button[data-baseweb="tab"] div {
-        color: #334155 !important;
-        font-weight: 700 !important;
-        font-size: 1.0rem !important;
+        color: #1e293b !important;
+        -webkit-text-fill-color: #1e293b !important;
+        font-weight: 600 !important;
+        font-size: 0.98rem !important;
         opacity: 1 !important;
     }
-    .stTabs button[data-baseweb="tab"]:hover * {
-        color: #0f172a !important;
-    }
-    .stTabs button[data-baseweb="tab"][aria-selected="true"] {
-        border-bottom: 3px solid #142638 !important;
-    }
     .stTabs button[data-baseweb="tab"][aria-selected="true"] * {
-        color: #0f172a !important;
-        font-weight: 800 !important;
+        color: #b91c1c !important;
+        -webkit-text-fill-color: #b91c1c !important;
+        font-weight: 700 !important;
     }
-    /* Hilangkan garis merah default Streamlit di bawah tab */
     .stTabs [data-baseweb="tab-highlight"] {
-        background-color: #142638 !important;
+        background-color: #b91c1c !important;
     }
 
-    /* Pastikan semua subheader, teks biasa, dan tombol di dalam tab terlihat gelap */
-    .stMarkdown h1, .stMarkdown h2, .stMarkdown h3, .stMarkdown p, .stMarkdown span {
+    /* Pastikan teks di dalam tab Detail, Log, & Pengaturan tetap gelap */
+    .stMarkdown h1, .stMarkdown h2, .stMarkdown h3, .stMarkdown p, .stMarkdown span,
+    [data-testid="stAlert"] * {
         color: #142638 !important;
     }
     .stDownloadButton button, .stButton button {
@@ -100,6 +117,7 @@ st.markdown("""
     }
     .stDownloadButton button *, .stButton button * {
         color: #142638 !important;
+        -webkit-text-fill-color: #142638 !important;
     }
 
     /* Kartu Parameter Atas */
@@ -168,12 +186,14 @@ st.markdown("""
         font-size: 1.45rem;
         font-weight: 800;
         color: #ffffff !important;
+        -webkit-text-fill-color: #ffffff !important;
         letter-spacing: 0.3px;
     }
     .banner-sub {
         font-size: 0.90rem;
         font-weight: 500;
         color: #ffffff !important;
+        -webkit-text-fill-color: #ffffff !important;
         opacity: 0.95;
         margin-top: 2px;
     }
@@ -193,6 +213,7 @@ st.markdown("""
         flex: 1;
         background-color: #229954;
         color: #ffffff !important;
+        -webkit-text-fill-color: #ffffff !important;
         border-radius: 8px;
         padding: 10px 18px;
         font-size: 0.88rem;
@@ -203,6 +224,7 @@ st.markdown("""
         flex: 1;
         background-color: #c0392b;
         color: #ffffff !important;
+        -webkit-text-fill-color: #ffffff !important;
         border-radius: 8px;
         padding: 10px 18px;
         font-size: 0.88rem;
