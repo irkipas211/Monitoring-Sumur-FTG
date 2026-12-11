@@ -31,7 +31,7 @@ st.markdown("""
         font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     }
     .block-container {
-        padding-top: 1.5rem;
+        padding-top: 3.8rem !important;
         padding-bottom: 2rem;
         max-width: 1380px;
     }
