@@ -6,7 +6,8 @@ import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 import math
 import time
-from datetime import datetime, time as dt_time
+import calendar
+from datetime import datetime
 
 # ==========================================
 # 1. KONFIGURASI BANK DATA THINGSPEAK
@@ -18,6 +19,17 @@ READ_API_KEY = "FUM1AGRRH426SGSW"
 BATAS_EC = 600
 BATAS_TDS = 300
 BATAS_TURBIDITY = 3
+
+# Referensi Nama Bulan & Hari Indonesia
+NAMA_BULAN_LIST = [
+    "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+    "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+]
+NAMA_HARI_DICT = {
+    0: "Senin", 1: "Selasa", 2: "Rabu", 3: "Kamis",
+    4: "Jumat", 5: "Sabtu", 6: "Minggu"
+}
+OPSI_NAMA_HARI = ["Semua Hari", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
 
 st.set_page_config(
     page_title="Sistem Pemantauan Kualitas Air Sumur FTG Unpad",
@@ -304,8 +316,21 @@ def ambil_data_thingspeak(channel_id, api_key, results):
     return df, total_channel
 
 # ==========================================
-# 5. HELPER SVG GAUGE & KARTU METRIK
+# 5. HELPER SVG GAUGE, KARTU METRIK, & TANGGAL
 # ==========================================
+def buat_opsi_tanggal_bernama(tahun, bulan):
+    jumlah_tanggal = calendar.monthrange(int(tahun), int(bulan))[1]
+    opsi = []
+    for tgl in range(1, jumlah_tanggal + 1):
+        kode_hari = datetime(int(tahun), int(bulan), tgl).weekday()
+        opsi.append(f"{tgl:02d} ({NAMA_HARI_DICT[kode_hari]})")
+    return opsi
+
+def format_waktu_indonesia(ts):
+    nama_hari = NAMA_HARI_DICT[ts.weekday()]
+    nama_bulan = NAMA_BULAN_LIST[ts.month - 1]
+    return f"{nama_hari}, {ts.day:02d} {nama_bulan} {ts.year} {ts.strftime('%H:%M:%S')} WIB"
+
 def buat_svg_gauge(nilai, maks_skala, warna_utama, warna_track):
     rasio = max(0.0, min(float(nilai) / float(maks_skala), 1.0))
     sudut_rad = math.pi * (1.0 - rasio)
@@ -389,12 +414,10 @@ try:
         st.stop()
 
     terbaru = df.iloc[-1]
-    bulan_id = {
-        1: "JANUARI", 2: "FEBRUARI", 3: "MARET", 4: "APRIL", 5: "MEI", 6: "JUNI",
-        7: "JULI", 8: "AGUSTUS", 9: "SEPTEMBER", 10: "OKTOBER", 11: "NOVEMBER", 12: "DESEMBER"
-    }
     dt_wib = terbaru["Waktu_WIB"]
-    waktu_header = f"{dt_wib.day} {bulan_id[dt_wib.month]} {dt_wib.year}, {dt_wib.strftime('%H:%M:%S')} WIB"
+    nama_hari_hdr = NAMA_HARI_DICT[dt_wib.weekday()].upper()
+    nama_bulan_hdr = NAMA_BULAN_LIST[dt_wib.month - 1].upper()
+    waktu_header = f"{nama_hari_hdr}, {dt_wib.day} {nama_bulan_hdr} {dt_wib.year}, {dt_wib.strftime('%H:%M:%S')} WIB"
 
     st.markdown('<div class="main-title">SISTEM PEMANTAUAN KUALITAS AIR SUMUR FTG UNPAD</div>', unsafe_allow_html=True)
     st.markdown(
@@ -628,24 +651,42 @@ try:
         waktu_akhir_all = df["Waktu_WIB"].iloc[-1]
         st.info(
             f"Total data dimuat: **{len(df):,} entri** (dari **{total_entri_channel:,} entri** di Channel {CHANNEL_ID}) | "
-            f"Rentang: **{waktu_awal_all.strftime('%d %b %Y %H:%M:%S WIB')}** s.d. **{waktu_akhir_all.strftime('%d %b %Y %H:%M:%S WIB')}**"
+            f"Rentang: **{format_waktu_indonesia(waktu_awal_all)}** s.d. **{format_waktu_indonesia(waktu_akhir_all)}**"
         )
 
-        # Filter Waktu Detail: Tahun, Bulan, Hari, Jam, Menit, Detik
-        aktifkan_filter_waktu = st.checkbox("🔍 Aktifkan Filter Waktu (Tahun, Bulan, Hari, Jam, Menit, Detik)", value=False)
+        # Filter Waktu Detail: Tahun, Nama Bulan, Tanggal (dengan Nama Hari), Jam, Menit, Detik
+        aktifkan_filter_waktu = st.checkbox(
+            "🔍 Aktifkan Filter Waktu (Tahun, Nama Bulan, Tanggal, Jam, Menit, Detik)",
+            value=False
+        )
         df_filtered = df.copy()
 
         if aktifkan_filter_waktu:
             with st.container(border=True):
-                st.markdown("**Filter Waktu Mulai (WIB)**")
-                c_m1, c_m2, c_m3, c_m4, c_m5, c_m6 = st.columns(6)
                 tahun_tersedia = sorted(df["Waktu_WIB"].dt.year.unique().tolist())
+
+                # Filter khusus berdasarkan Nama Hari (Senin - Minggu)
+                filter_nama_hari = st.selectbox(
+                    "Filter Berdasarkan Nama Hari:",
+                    options=OPSI_NAMA_HARI,
+                    index=0,
+                    key="filter_hari_nama"
+                )
+
+                st.markdown("**Filter Waktu Mulai (WIB)**")
+                c_m1, c_m2, c_m3, c_m4, c_m5, c_m6 = st.columns([1.1, 1.4, 1.6, 0.9, 0.9, 0.9])
                 with c_m1:
                     thn_mulai = st.selectbox("Tahun Mulai", tahun_tersedia, index=0, key="thn_m")
                 with c_m2:
-                    bln_mulai = st.selectbox("Bulan Mulai", list(range(1, 13)), index=waktu_awal_all.month - 1, key="bln_m")
+                    nama_bln_mulai = st.selectbox(
+                        "Bulan Mulai", NAMA_BULAN_LIST, index=waktu_awal_all.month - 1, key="bln_m"
+                    )
+                    bln_mulai = NAMA_BULAN_LIST.index(nama_bln_mulai) + 1
                 with c_m3:
-                    hari_mulai = st.number_input("Hari Mulai", min_value=1, max_value=31, value=waktu_awal_all.day, key="hr_m")
+                    opsi_tgl_m = buat_opsi_tanggal_bernama(thn_mulai, bln_mulai)
+                    idx_tgl_m = min(waktu_awal_all.day - 1, len(opsi_tgl_m) - 1)
+                    pilih_tgl_m = st.selectbox("Tanggal Mulai", opsi_tgl_m, index=idx_tgl_m, key="tgl_m")
+                    tgl_mulai = int(pilih_tgl_m.split(" ")[0])
                 with c_m4:
                     jam_mulai = st.number_input("Jam Mulai", min_value=0, max_value=23, value=waktu_awal_all.hour, key="jm_m")
                 with c_m5:
@@ -654,13 +695,19 @@ try:
                     dtk_mulai = st.number_input("Detik Mulai", min_value=0, max_value=59, value=waktu_awal_all.second, key="dt_m")
 
                 st.markdown("**Filter Waktu Akhir (WIB)**")
-                c_a1, c_a2, c_a3, c_a4, c_a5, c_a6 = st.columns(6)
+                c_a1, c_a2, c_a3, c_a4, c_a5, c_a6 = st.columns([1.1, 1.4, 1.6, 0.9, 0.9, 0.9])
                 with c_a1:
                     thn_akhir = st.selectbox("Tahun Akhir", tahun_tersedia, index=len(tahun_tersedia) - 1, key="thn_a")
                 with c_a2:
-                    bln_akhir = st.selectbox("Bulan Akhir", list(range(1, 13)), index=waktu_akhir_all.month - 1, key="bln_a")
+                    nama_bln_akhir = st.selectbox(
+                        "Bulan Akhir", NAMA_BULAN_LIST, index=waktu_akhir_all.month - 1, key="bln_a"
+                    )
+                    bln_akhir = NAMA_BULAN_LIST.index(nama_bln_akhir) + 1
                 with c_a3:
-                    hari_akhir = st.number_input("Hari Akhir", min_value=1, max_value=31, value=waktu_akhir_all.day, key="hr_a")
+                    opsi_tgl_a = buat_opsi_tanggal_bernama(thn_akhir, bln_akhir)
+                    idx_tgl_a = min(waktu_akhir_all.day - 1, len(opsi_tgl_a) - 1)
+                    pilih_tgl_a = st.selectbox("Tanggal Akhir", opsi_tgl_a, index=idx_tgl_a, key="tgl_a")
+                    tgl_akhir = int(pilih_tgl_a.split(" ")[0])
                 with c_a4:
                     jam_akhir = st.number_input("Jam Akhir", min_value=0, max_value=23, value=waktu_akhir_all.hour, key="jm_a")
                 with c_a5:
@@ -668,24 +715,30 @@ try:
                 with c_a6:
                     dtk_akhir = st.number_input("Detik Akhir", min_value=0, max_value=59, value=waktu_akhir_all.second, key="dt_a")
 
-                try:
-                    ts_mulai = pd.Timestamp(
-                        year=int(thn_mulai), month=int(bln_mulai), day=int(hari_mulai),
-                        hour=int(jam_mulai), minute=int(mnt_mulai), second=int(dtk_mulai),
-                        tz="Asia/Jakarta"
-                    )
-                    ts_akhir = pd.Timestamp(
-                        year=int(thn_akhir), month=int(bln_akhir), day=int(hari_akhir),
-                        hour=int(jam_akhir), minute=int(mnt_akhir), second=int(dtk_akhir),
-                        tz="Asia/Jakarta"
-                    )
-                    df_filtered = df[(df["Waktu_WIB"] >= ts_mulai) & (df["Waktu_WIB"] <= ts_akhir)]
-                    st.caption(f"Menampilkan **{len(df_filtered):,} data** pada rentang {ts_mulai.strftime('%Y-%m-%d %H:%M:%S')} s.d. {ts_akhir.strftime('%Y-%m-%d %H:%M:%S')} WIB.")
-                except ValueError:
-                    st.error("Kombinasi tanggal tidak valid (contoh: tanggal 31 pada bulan yang hanya memiliki 30 hari).")
+                ts_mulai = pd.Timestamp(
+                    year=int(thn_mulai), month=int(bln_mulai), day=int(tgl_mulai),
+                    hour=int(jam_mulai), minute=int(mnt_mulai), second=int(dtk_mulai),
+                    tz="Asia/Jakarta"
+                )
+                ts_akhir = pd.Timestamp(
+                    year=int(thn_akhir), month=int(bln_akhir), day=int(tgl_akhir),
+                    hour=int(jam_akhir), minute=int(mnt_akhir), second=int(dtk_akhir),
+                    tz="Asia/Jakarta"
+                )
+
+                df_filtered = df[(df["Waktu_WIB"] >= ts_mulai) & (df["Waktu_WIB"] <= ts_akhir)]
+
+                if filter_nama_hari != "Semua Hari":
+                    kode_hari_target = OPSI_NAMA_HARI.index(filter_nama_hari) - 1
+                    df_filtered = df_filtered[df_filtered["Waktu_WIB"].dt.weekday == kode_hari_target]
+
+                st.caption(
+                    f"Menampilkan **{len(df_filtered):,} data** ({filter_nama_hari}) pada rentang "
+                    f"**{format_waktu_indonesia(ts_mulai)}** s.d. **{format_waktu_indonesia(ts_akhir)}**."
+                )
 
         df_tampil = df_filtered[["entry_id", "Waktu_WIB", "EC", "TDS", "Turbidity", "Status_Teks"]].sort_values(by="entry_id", ascending=False).copy()
-        df_tampil["Waktu_WIB"] = df_tampil["Waktu_WIB"].dt.strftime("%Y-%m-%d %H:%M:%S WIB")
+        df_tampil["Waktu_WIB"] = df_tampil["Waktu_WIB"].apply(format_waktu_indonesia)
 
         col_log1, col_log2 = st.columns([2, 1])
         with col_log1:
