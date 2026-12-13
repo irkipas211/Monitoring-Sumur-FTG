@@ -46,7 +46,7 @@ st.markdown("""
         font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     }
 
-    /* Paksa ikon & teks toolbar kanan atas (Stop, Share, GitHub, dll.) tetap gelap */
+    /* Paksa ikon & teks toolbar kanan atas tetap gelap */
     [data-testid="stHeader"] *,
     [data-testid="stToolbar"] *,
     [data-testid="stDecoration"] {
@@ -258,12 +258,12 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # ==========================================
-# 3. STATE JUMLAH DATA HISTORIS & AUTO-REFRESH
+# 3. STATE PENGATURAN JUMLAH DATA & REFRESH
 # ==========================================
-if "mode_data" not in st.session_state:
-    st.session_state.mode_data = "Semua Data (Maks. 8000)"
-if "jumlah_custom" not in st.session_state:
-    st.session_state.jumlah_custom = 300
+if "tampilkan_semua" not in st.session_state:
+    st.session_state.tampilkan_semua = False
+if "jumlah_tampil" not in st.session_state:
+    st.session_state.jumlah_tampil = 100
 if "auto_refresh" not in st.session_state:
     st.session_state.auto_refresh = True
 
@@ -348,9 +348,37 @@ def render_kartu_sensor(judul, ikon_svg, nilai_str, nilai_angka, maks_skala, bat
     st.markdown(html_kartu, unsafe_allow_html=True)
 
 # ==========================================
-# 6. PENARIKAN DATA & RENDER UTAMA
+# 6. KONTROL SIDEBAR (TETAP TERSEDIA SEPERTI SEBELUMNYA)
 # ==========================================
-jumlah_tarik = 8000 if st.session_state.mode_data == "Semua Data (Maks. 8000)" else st.session_state.jumlah_custom
+with st.sidebar:
+    st.header("⚙️ Pengaturan Dashboard")
+    st.session_state.tampilkan_semua = st.checkbox(
+        "Tampilkan Seluruh Data Log (Maks. 8000)",
+        value=st.session_state.tampilkan_semua,
+        key="sb_semua"
+    )
+    if not st.session_state.tampilkan_semua:
+        st.session_state.jumlah_tampil = st.slider(
+            "Jumlah Data Historis",
+            min_value=20,
+            max_value=2000,
+            value=st.session_state.jumlah_tampil,
+            step=10,
+            key="sb_slider"
+        )
+    st.session_state.auto_refresh = st.toggle(
+        "Auto-Refresh (20 detik)",
+        value=st.session_state.auto_refresh,
+        key="sb_refresh"
+    )
+    if st.button("🔄 Refresh Sekarang", use_container_width=True, key="sb_btn"):
+        st.cache_data.clear()
+        st.rerun()
+
+# ==========================================
+# 7. PENARIKAN DATA & RENDER UTAMA
+# ==========================================
+jumlah_tarik = 8000 if st.session_state.tampilkan_semua else st.session_state.jumlah_tampil
 
 try:
     df, total_entri_channel = ambil_data_thingspeak(CHANNEL_ID, READ_API_KEY, jumlah_tarik)
@@ -596,52 +624,67 @@ try:
         st.dataframe(stat_df, use_container_width=True, hide_index=True)
 
     with tab_log:
-        st.subheader("Riwayat Seluruh Data Bank ThingSpeak (WIB)")
+        st.subheader("Riwayat Data Bank ThingSpeak (WIB)")
         waktu_awal = df["Waktu_WIB"].iloc[0].strftime("%d %b %Y, %H:%M WIB")
         waktu_akhir = df["Waktu_WIB"].iloc[-1].strftime("%d %b %Y, %H:%M WIB")
         st.info(
             f"Menampilkan **{len(df):,} entri data** (dari total **{total_entri_channel:,} entri** tercatat di Channel {CHANNEL_ID}) | "
             f"Rentang waktu: **{waktu_awal}** s.d. **{waktu_akhir}**"
         )
-        df_tampil = df[["entry_id", "Waktu_WIB", "EC", "TDS", "Turbidity", "Status_Teks"]].sort_values(by="entry_id", ascending=False)
-        csv_data = df_tampil.to_csv(index=False).encode("utf-8")
-        st.download_button(
-            label=f"⬇️ Unduh Seluruh Log Data ({len(df):,} Baris .CSV)",
-            data=csv_data,
-            file_name="log_kualitas_air_ftg_unpad_lengkap.csv",
-            mime="text/csv"
-        )
-        st.dataframe(df_tampil, use_container_width=True, hide_index=True, height=550)
+
+        col_log1, col_log2 = st.columns([2, 1])
+        with col_log1:
+            df_tampil = df[["entry_id", "Waktu_WIB", "EC", "TDS", "Turbidity", "Status_Teks"]].sort_values(by="entry_id", ascending=False)
+            csv_data = df_tampil.to_csv(index=False).encode("utf-8")
+            st.download_button(
+                label=f"⬇️ Unduh Log Data ({len(df):,} Baris .CSV)",
+                data=csv_data,
+                file_name="log_kualitas_air_ftg_unpad.csv",
+                mime="text/csv"
+            )
+        with col_log2:
+            if not st.session_state.tampilkan_semua:
+                if st.button("📋 Muat Semua Data Log (Maks. 8000)", use_container_width=True):
+                    st.session_state.tampilkan_semua = True
+                    st.cache_data.clear()
+                    st.rerun()
+
+        st.dataframe(df_tampil, use_container_width=True, hide_index=True, height=520)
 
     with tab_menu:
-        st.subheader("Pengaturan Jumlah Data Historis & Sinkronisasi")
-        st.info(f"Terhubung ke ThingSpeak Channel ID: **{CHANNEL_ID}** | Total rekaman historis di server: **{total_entri_channel:,} data**.")
+        st.subheader("Kontrol Pembaruan & Jumlah Data Historis")
+        st.info(f"Terhubung ke ThingSpeak Channel ID: **{CHANNEL_ID}** | Total rekaman historis di server: **{total_entri_channel:,} titik**.")
 
-        pilihan_mode = st.radio(
-            "Mode Pengambilan Data Historis:",
-            options=["Semua Data (Maks. 8000)", "Batasi Jumlah Data Terbaru"],
-            index=0 if st.session_state.mode_data == "Semua Data (Maks. 8000)" else 1
+        opsi_tampil = st.radio(
+            "Pilih Mode Jumlah Data Historis:",
+            options=["Batasi Jumlah Data Terbaru (Slider)", "Tampilkan Seluruh Data Log (Maks. 8000)"],
+            index=1 if st.session_state.tampilkan_semua else 0
         )
-        st.session_state.mode_data = pilihan_mode
 
-        if pilihan_mode == "Batasi Jumlah Data Terbaru":
-            st.session_state.jumlah_custom = st.number_input(
-                "Masukkan jumlah titik data terbaru yang ingin ditampilkan:",
-                min_value=10,
-                max_value=8000,
-                value=st.session_state.jumlah_custom,
-                step=50
+        if opsi_tampil == "Batasi Jumlah Data Terbaru (Slider)":
+            st.session_state.tampilkan_semua = False
+            st.session_state.jumlah_tampil = st.slider(
+                "Geser atau tentukan berapa banyak data terbaru yang ditampilkan:",
+                min_value=20,
+                max_value=2000,
+                value=st.session_state.jumlah_tampil,
+                step=10
             )
+        else:
+            st.session_state.tampilkan_semua = True
 
-        st.session_state.auto_refresh = st.toggle("Aktifkan Auto-Refresh Otomatis (setiap 20 detik)", value=st.session_state.auto_refresh)
+        st.session_state.auto_refresh = st.toggle(
+            "Auto-Refresh Otomatis (setiap 20 detik)",
+            value=st.session_state.auto_refresh
+        )
 
         col_btn1, col_btn2 = st.columns(2)
         with col_btn1:
-            if st.button("✅ Terapkan Pengaturan & Muat Data", use_container_width=True):
+            if st.button("✅ Terapkan Jumlah Data", use_container_width=True):
                 st.cache_data.clear()
                 st.rerun()
         with col_btn2:
-            if st.button("🔄 Paksa Sinkronisasi Ulang ThingSpeak", use_container_width=True):
+            if st.button("🔄 Paksa Muat Ulang Data dari ThingSpeak", use_container_width=True):
                 st.cache_data.clear()
                 st.rerun()
 
