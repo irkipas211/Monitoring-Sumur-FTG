@@ -13,6 +13,11 @@ import time
 CHANNEL_ID = "3607926"
 READ_API_KEY = "FUM1AGRRH426SGSW"
 
+# Ambang Batas Aman
+BATAS_EC = 600
+BATAS_TDS = 300
+BATAS_TURBIDITY = 3
+
 st.set_page_config(
     page_title="Sistem Pemantauan Kualitas Air Sumur FTG Unpad",
     page_icon="💧",
@@ -72,42 +77,43 @@ st.markdown("""
         margin-bottom: 14px;
     }
 
-    /* Kunci warna teks Tab Navigasi agar selalu kontras baik di Dark maupun Light Mode */
-    .stTabs [data-baseweb="tab-list"] {
-        gap: 24px;
+    /* Selektor langsung role="tab" agar teks tab selalu kontras di Dark maupun Light Mode */
+    [role="tablist"] {
+        gap: 24px !important;
         border-bottom: 1px solid #cbd5e1 !important;
-        margin-bottom: 18px;
+        margin-bottom: 18px !important;
         background-color: transparent !important;
     }
-    .stTabs button[data-baseweb="tab"] {
-        height: 40px;
+    [role="tab"] {
+        height: 40px !important;
         background-color: transparent !important;
         border: none !important;
         padding: 0 4px 8px 4px !important;
+        color: #1e293b !important;
         opacity: 1 !important;
     }
-    .stTabs button[data-baseweb="tab"] *,
-    .stTabs button[data-baseweb="tab"] p,
-    .stTabs button[data-baseweb="tab"] span,
-    .stTabs button[data-baseweb="tab"] div {
+    [role="tab"] *,
+    [role="tab"] p,
+    [role="tab"] span,
+    [role="tab"] div {
         color: #1e293b !important;
         -webkit-text-fill-color: #1e293b !important;
         font-weight: 600 !important;
         font-size: 0.98rem !important;
         opacity: 1 !important;
     }
-    .stTabs button[data-baseweb="tab"][aria-selected="true"] * {
+    [role="tab"][aria-selected="true"] * {
         color: #b91c1c !important;
         -webkit-text-fill-color: #b91c1c !important;
         font-weight: 700 !important;
     }
-    .stTabs [data-baseweb="tab-highlight"] {
+    [data-baseweb="tab-highlight"] {
         background-color: #b91c1c !important;
     }
 
-    /* Pastikan teks di dalam tab Detail, Log, & Pengaturan tetap gelap */
+    /* Pastikan teks, input, & tombol di dalam tab Detail, Log, & Pengaturan tetap gelap */
     .stMarkdown h1, .stMarkdown h2, .stMarkdown h3, .stMarkdown p, .stMarkdown span,
-    [data-testid="stAlert"] * {
+    [data-testid="stAlert"] *, label, [data-testid="stWidgetLabel"] * {
         color: #142638 !important;
     }
     .stDownloadButton button, .stButton button {
@@ -252,7 +258,17 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # ==========================================
-# 3. FUNGSI PENARIKAN DATA THINGSPEAK
+# 3. STATE JUMLAH DATA HISTORIS & AUTO-REFRESH
+# ==========================================
+if "mode_data" not in st.session_state:
+    st.session_state.mode_data = "Semua Data (Maks. 8000)"
+if "jumlah_custom" not in st.session_state:
+    st.session_state.jumlah_custom = 300
+if "auto_refresh" not in st.session_state:
+    st.session_state.auto_refresh = True
+
+# ==========================================
+# 4. FUNGSI PENARIKAN DATA THINGSPEAK
 # ==========================================
 @st.cache_data(ttl=15)
 def ambil_data_thingspeak(channel_id, api_key, results):
@@ -260,12 +276,14 @@ def ambil_data_thingspeak(channel_id, api_key, results):
     if api_key:
         url += f"&api_key={api_key}"
 
-    resp = requests.get(url, timeout=10)
+    resp = requests.get(url, timeout=15)
     resp.raise_for_status()
-    feeds = resp.json().get("feeds", [])
+    data_json = resp.json()
+    feeds = data_json.get("feeds", [])
+    total_channel = data_json.get("channel", {}).get("last_entry_id", len(feeds))
 
     if not feeds:
-        return pd.DataFrame()
+        return pd.DataFrame(), 0
 
     df = pd.DataFrame(feeds)
     df["Waktu_WIB"] = pd.to_datetime(df["created_at"]).dt.tz_convert("Asia/Jakarta")
@@ -282,10 +300,10 @@ def ambil_data_thingspeak(channel_id, api_key, results):
     else:
         df["Status_Teks"] = status_bawaan
 
-    return df
+    return df, total_channel
 
 # ==========================================
-# 4. HELPER SVG GAUGE & KARTU METRIK
+# 5. HELPER SVG GAUGE & KARTU METRIK
 # ==========================================
 def buat_svg_gauge(nilai, maks_skala, warna_utama, warna_track):
     rasio = max(0.0, min(float(nilai) / float(maks_skala), 1.0))
@@ -330,18 +348,12 @@ def render_kartu_sensor(judul, ikon_svg, nilai_str, nilai_angka, maks_skala, bat
     st.markdown(html_kartu, unsafe_allow_html=True)
 
 # ==========================================
-# 5. PENARIKAN DATA & RENDER UTAMA
+# 6. PENARIKAN DATA & RENDER UTAMA
 # ==========================================
-with st.sidebar:
-    st.header("⚙️ Pengaturan Dashboard")
-    jumlah_tampil = st.slider("Jumlah Data Historis", min_value=20, max_value=300, value=100, step=10)
-    auto_refresh = st.toggle("Auto-Refresh (20 detik)", value=True)
-    if st.button("🔄 Refresh Sekarang", use_container_width=True):
-        st.cache_data.clear()
-        st.rerun()
+jumlah_tarik = 8000 if st.session_state.mode_data == "Semua Data (Maks. 8000)" else st.session_state.jumlah_custom
 
 try:
-    df = ambil_data_thingspeak(CHANNEL_ID, READ_API_KEY, jumlah_tampil)
+    df, total_entri_channel = ambil_data_thingspeak(CHANNEL_ID, READ_API_KEY, jumlah_tarik)
 
     if df.empty:
         st.warning("Belum ada data di ThingSpeak Channel 3607926.")
@@ -356,7 +368,11 @@ try:
     waktu_header = f"{dt_wib.day} {bulan_id[dt_wib.month]} {dt_wib.year}, {dt_wib.strftime('%H:%M')} WIB"
 
     st.markdown('<div class="main-title">SISTEM PEMANTAUAN KUALITAS AIR SUMUR FTG UNPAD</div>', unsafe_allow_html=True)
-    st.markdown(f'<div class="sub-title">DATA REAL-TIME &nbsp;|&nbsp; LOKASI: FTG UNPAD JATINANGOR &nbsp;|&nbsp; TERAKHIR DIPERBARUI: {waktu_header}</div>', unsafe_allow_html=True)
+    st.markdown(
+        f'<div class="sub-title">DATA REAL-TIME &nbsp;|&nbsp; LOKASI: FTG UNPAD JATINANGOR &nbsp;|&nbsp; '
+        f'DATA DIMUAT: {len(df):,} DARI {total_entri_channel:,} ENTRI &nbsp;|&nbsp; TERAKHIR DIPERBARUI: {waktu_header}</div>',
+        unsafe_allow_html=True
+    )
 
     tab_dash, tab_detail, tab_log, tab_menu = st.tabs(["Dashboard", "Detail Parameter", "Log Data", "Pengaturan"])
 
@@ -374,8 +390,8 @@ try:
                 nilai_str=f"{terbaru['EC']:.0f} µS/cm",
                 nilai_angka=terbaru["EC"],
                 maks_skala=1200,
-                batas_aman=600,
-                teks_batas="BATAS PERMENKES: 600 µS/cm",
+                batas_aman=BATAS_EC,
+                teks_batas=f"BATAS PERMENKES: {BATAS_EC} µS/cm",
                 warna_utama="#2980b9",
                 warna_track="#d6eaf8"
             )
@@ -387,8 +403,8 @@ try:
                 nilai_str=f"{terbaru['TDS']:.0f} ppm",
                 nilai_angka=terbaru["TDS"],
                 maks_skala=600,
-                batas_aman=300,
-                teks_batas="BATAS PERMENKES: 300 ppm",
+                batas_aman=BATAS_TDS,
+                teks_batas=f"BATAS PERMENKES: {BATAS_TDS} ppm",
                 warna_utama="#27ae60",
                 warna_track="#d4efdf"
             )
@@ -400,13 +416,13 @@ try:
                 nilai_str=f"{terbaru['Turbidity']:.1f} NTU",
                 nilai_angka=terbaru["Turbidity"],
                 maks_skala=6,
-                batas_aman=3,
-                teks_batas="BATAS PERMENKES: 3 NTU",
+                batas_aman=BATAS_TURBIDITY,
+                teks_batas=f"BATAS PERMENKES: {BATAS_TURBIDITY} NTU",
                 warna_utama="#7d3c98",
                 warna_track="#ebdef0"
             )
 
-        semua_aman = (terbaru["EC"] <= 1000) and (terbaru["TDS"] <= 500) and (terbaru["Turbidity"] <= 5)
+        semua_aman = (terbaru["EC"] <= BATAS_EC) and (terbaru["TDS"] <= BATAS_TDS) and (terbaru["Turbidity"] <= BATAS_TURBIDITY)
 
         if semua_aman:
             st.markdown("""
@@ -567,7 +583,7 @@ try:
                 st.plotly_chart(fig_turb, use_container_width=True, theme=None)
 
     with tab_detail:
-        st.subheader("Ringkasan Statistik Pengukuran")
+        st.subheader(f"Ringkasan Statistik Pengukuran ({len(df):,} Data)")
         stat_df = pd.DataFrame({
             "Parameter": ["Daya Hantar Listrik (EC)", "Total Padatan Terlarut (TDS)", "Kekeruhan (Turbidity)"],
             "Satuan": ["µS/cm", "ppm", "NTU"],
@@ -575,28 +591,59 @@ try:
             "Rata-rata": [round(df["EC"].mean(), 2), round(df["TDS"].mean(), 2), round(df["Turbidity"].mean(), 2)],
             "Minimum": [round(df["EC"].min(), 2), round(df["TDS"].min(), 2), round(df["Turbidity"].min(), 2)],
             "Maksimum": [round(df["EC"].max(), 2), round(df["TDS"].max(), 2), round(df["Turbidity"].max(), 2)],
-            "Batas Permenkes": ["≤ 600 µS/cm", "≤ 300 ppm", "≤ 3 NTU"]
+            "Batas Permenkes": [f"≤ {BATAS_EC} µS/cm", f"≤ {BATAS_TDS} ppm", f"≤ {BATAS_TURBIDITY} NTU"]
         })
         st.dataframe(stat_df, use_container_width=True, hide_index=True)
 
     with tab_log:
-        st.subheader("Riwayat Data Bank ThingSpeak (WIB)")
+        st.subheader("Riwayat Seluruh Data Bank ThingSpeak (WIB)")
+        waktu_awal = df["Waktu_WIB"].iloc[0].strftime("%d %b %Y, %H:%M WIB")
+        waktu_akhir = df["Waktu_WIB"].iloc[-1].strftime("%d %b %Y, %H:%M WIB")
+        st.info(
+            f"Menampilkan **{len(df):,} entri data** (dari total **{total_entri_channel:,} entri** tercatat di Channel {CHANNEL_ID}) | "
+            f"Rentang waktu: **{waktu_awal}** s.d. **{waktu_akhir}**"
+        )
         df_tampil = df[["entry_id", "Waktu_WIB", "EC", "TDS", "Turbidity", "Status_Teks"]].sort_values(by="entry_id", ascending=False)
         csv_data = df_tampil.to_csv(index=False).encode("utf-8")
         st.download_button(
-            label="⬇️ Unduh Log Data (.CSV)",
+            label=f"⬇️ Unduh Seluruh Log Data ({len(df):,} Baris .CSV)",
             data=csv_data,
-            file_name="log_kualitas_air_ftg_unpad.csv",
+            file_name="log_kualitas_air_ftg_unpad_lengkap.csv",
             mime="text/csv"
         )
-        st.dataframe(df_tampil, use_container_width=True, hide_index=True)
+        st.dataframe(df_tampil, use_container_width=True, hide_index=True, height=550)
 
     with tab_menu:
-        st.subheader("Kontrol Pembaruan Data")
-        st.info(f"Terhubung ke ThingSpeak Channel ID: **{CHANNEL_ID}** | Total data dimuat: **{len(df)}** titik.")
-        if st.button("🔄 Paksa Muat Ulang Data dari ThingSpeak"):
-            st.cache_data.clear()
-            st.rerun()
+        st.subheader("Pengaturan Jumlah Data Historis & Sinkronisasi")
+        st.info(f"Terhubung ke ThingSpeak Channel ID: **{CHANNEL_ID}** | Total rekaman historis di server: **{total_entri_channel:,} data**.")
+
+        pilihan_mode = st.radio(
+            "Mode Pengambilan Data Historis:",
+            options=["Semua Data (Maks. 8000)", "Batasi Jumlah Data Terbaru"],
+            index=0 if st.session_state.mode_data == "Semua Data (Maks. 8000)" else 1
+        )
+        st.session_state.mode_data = pilihan_mode
+
+        if pilihan_mode == "Batasi Jumlah Data Terbaru":
+            st.session_state.jumlah_custom = st.number_input(
+                "Masukkan jumlah titik data terbaru yang ingin ditampilkan:",
+                min_value=10,
+                max_value=8000,
+                value=st.session_state.jumlah_custom,
+                step=50
+            )
+
+        st.session_state.auto_refresh = st.toggle("Aktifkan Auto-Refresh Otomatis (setiap 20 detik)", value=st.session_state.auto_refresh)
+
+        col_btn1, col_btn2 = st.columns(2)
+        with col_btn1:
+            if st.button("✅ Terapkan Pengaturan & Muat Data", use_container_width=True):
+                st.cache_data.clear()
+                st.rerun()
+        with col_btn2:
+            if st.button("🔄 Paksa Sinkronisasi Ulang ThingSpeak", use_container_width=True):
+                st.cache_data.clear()
+                st.rerun()
 
 except Exception as e:
     st.error(f"Terjadi kendala koneksi ke ThingSpeak: {e}")
@@ -608,6 +655,6 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-if auto_refresh:
+if st.session_state.auto_refresh:
     time.sleep(20)
     st.rerun()
