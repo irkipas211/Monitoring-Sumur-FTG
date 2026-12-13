@@ -373,8 +373,8 @@ try:
                 nilai_str=f"{terbaru['EC']:.0f} µS/cm",
                 nilai_angka=terbaru["EC"],
                 maks_skala=1200,
-                batas_aman=1000,
-                teks_batas="BATAS PERMENKES: 1000 µS/cm",
+                batas_aman=600,
+                teks_batas="BATAS PERMENKES: 600 µS/cm",
                 warna_utama="#2980b9",
                 warna_track="#d6eaf8"
             )
@@ -386,8 +386,8 @@ try:
                 nilai_str=f"{terbaru['TDS']:.0f} ppm",
                 nilai_angka=terbaru["TDS"],
                 maks_skala=600,
-                batas_aman=500,
-                teks_batas="BATAS PERMENKES: 500 ppm",
+                batas_aman=300,
+                teks_batas="BATAS PERMENKES: 300 ppm",
                 warna_utama="#27ae60",
                 warna_track="#d4efdf"
             )
@@ -399,8 +399,8 @@ try:
                 nilai_str=f"{terbaru['Turbidity']:.1f} NTU",
                 nilai_angka=terbaru["Turbidity"],
                 maks_skala=6,
-                batas_aman=5,
-                teks_batas="BATAS PERMENKES: 5 NTU",
+                batas_aman=3,
+                teks_batas="BATAS PERMENKES: 3 NTU",
                 warna_utama="#7d3c98",
                 warna_track="#ebdef0"
             )
