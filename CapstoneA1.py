@@ -604,7 +604,7 @@ except Exception as e:
 # Footer Kredit Pembuat Aplikasi
 st.markdown("""
 <div style="text-align: center; margin-top: 28px; padding-top: 12px; border-top: 1px solid #cbd5e1; font-size: 0.85rem; font-weight: 600; color: #475569;">
-    Created by Irfan — Teknik Geologi FTG Unpad &nbsp;|&nbsp; Sistem Pemantauan Kualitas Air Sumur
+    Created by Kelompok Capstone A1 2026 — Teknik Geologi FTG Unpad &nbsp;|&nbsp; Sistem Pemantauan Kualitas Air Sumur
 </div>
 """, unsafe_allow_html=True)
 
