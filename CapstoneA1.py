@@ -553,7 +553,7 @@ try:
             "Rata-rata": [round(df["EC"].mean(), 2), round(df["TDS"].mean(), 2), round(df["Turbidity"].mean(), 2)],
             "Minimum": [round(df["EC"].min(), 2), round(df["TDS"].min(), 2), round(df["Turbidity"].min(), 2)],
             "Maksimum": [round(df["EC"].max(), 2), round(df["TDS"].max(), 2), round(df["Turbidity"].max(), 2)],
-            "Batas Permenkes": ["≤ 1000 µS/cm", "≤ 500 ppm", "≤ 5 NTU"]
+            "Batas Permenkes": ["≤ 600 µS/cm", "≤ 300 ppm", "≤ 3 NTU"]
         })
         st.dataframe(stat_df, use_container_width=True, hide_index=True)
 
