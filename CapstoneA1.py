@@ -6,6 +6,7 @@ import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 import math
 import time
+from datetime import datetime, time as dt_time
 
 # ==========================================
 # 1. KONFIGURASI BANK DATA THINGSPEAK
@@ -348,7 +349,7 @@ def render_kartu_sensor(judul, ikon_svg, nilai_str, nilai_angka, maks_skala, bat
     st.markdown(html_kartu, unsafe_allow_html=True)
 
 # ==========================================
-# 6. KONTROL SIDEBAR (TETAP TERSEDIA SEPERTI SEBELUMNYA)
+# 6. KONTROL SIDEBAR
 # ==========================================
 with st.sidebar:
     st.header("⚙️ Pengaturan Dashboard")
@@ -393,7 +394,7 @@ try:
         7: "JULI", 8: "AGUSTUS", 9: "SEPTEMBER", 10: "OKTOBER", 11: "NOVEMBER", 12: "DESEMBER"
     }
     dt_wib = terbaru["Waktu_WIB"]
-    waktu_header = f"{dt_wib.day} {bulan_id[dt_wib.month]} {dt_wib.year}, {dt_wib.strftime('%H:%M')} WIB"
+    waktu_header = f"{dt_wib.day} {bulan_id[dt_wib.month]} {dt_wib.year}, {dt_wib.strftime('%H:%M:%S')} WIB"
 
     st.markdown('<div class="main-title">SISTEM PEMANTAUAN KUALITAS AIR SUMUR FTG UNPAD</div>', unsafe_allow_html=True)
     st.markdown(
@@ -464,7 +465,6 @@ try:
             </div>
             """, unsafe_allow_html=True)
 
-            # Reset status alarm Android saat air kembali aman
             components.html("""
             <script>
                 if (window.parent && window.parent.AndroidAlarmBridge) {
@@ -484,7 +484,6 @@ try:
             </div>
             """, unsafe_allow_html=True)
 
-            # Kirim sinyal getar & alarm ke aplikasi Android saat air tidak aman
             components.html("""
             <script>
                 if (window.parent && window.parent.AndroidAlarmBridge) {
@@ -539,7 +538,7 @@ try:
                 )
                 fig_ec_tds.update_xaxes(
                     showgrid=False,
-                    tickformat="%H:%M<br>%d %b",
+                    tickformat="%H:%M:%S<br>%d %b %Y",
                     nticks=6,
                     tickfont=dict(color="#142638", size=11),
                     automargin=True
@@ -592,7 +591,7 @@ try:
                 )
                 fig_turb.update_xaxes(
                     showgrid=False,
-                    tickformat="%H:%M<br>%d %b",
+                    tickformat="%H:%M:%S<br>%d %b %Y",
                     nticks=6,
                     tickfont=dict(color="#142638", size=11),
                     automargin=True
@@ -625,19 +624,74 @@ try:
 
     with tab_log:
         st.subheader("Riwayat Data Bank ThingSpeak (WIB)")
-        waktu_awal = df["Waktu_WIB"].iloc[0].strftime("%d %b %Y, %H:%M WIB")
-        waktu_akhir = df["Waktu_WIB"].iloc[-1].strftime("%d %b %Y, %H:%M WIB")
+        waktu_awal_all = df["Waktu_WIB"].iloc[0]
+        waktu_akhir_all = df["Waktu_WIB"].iloc[-1]
         st.info(
-            f"Menampilkan **{len(df):,} entri data** (dari total **{total_entri_channel:,} entri** tercatat di Channel {CHANNEL_ID}) | "
-            f"Rentang waktu: **{waktu_awal}** s.d. **{waktu_akhir}**"
+            f"Total data dimuat: **{len(df):,} entri** (dari **{total_entri_channel:,} entri** di Channel {CHANNEL_ID}) | "
+            f"Rentang: **{waktu_awal_all.strftime('%d %b %Y %H:%M:%S WIB')}** s.d. **{waktu_akhir_all.strftime('%d %b %Y %H:%M:%S WIB')}**"
         )
+
+        # Filter Waktu Detail: Tahun, Bulan, Hari, Jam, Menit, Detik
+        aktifkan_filter_waktu = st.checkbox("🔍 Aktifkan Filter Waktu (Tahun, Bulan, Hari, Jam, Menit, Detik)", value=False)
+        df_filtered = df.copy()
+
+        if aktifkan_filter_waktu:
+            with st.container(border=True):
+                st.markdown("**Filter Waktu Mulai (WIB)**")
+                c_m1, c_m2, c_m3, c_m4, c_m5, c_m6 = st.columns(6)
+                tahun_tersedia = sorted(df["Waktu_WIB"].dt.year.unique().tolist())
+                with c_m1:
+                    thn_mulai = st.selectbox("Tahun Mulai", tahun_tersedia, index=0, key="thn_m")
+                with c_m2:
+                    bln_mulai = st.selectbox("Bulan Mulai", list(range(1, 13)), index=waktu_awal_all.month - 1, key="bln_m")
+                with c_m3:
+                    hari_mulai = st.number_input("Hari Mulai", min_value=1, max_value=31, value=waktu_awal_all.day, key="hr_m")
+                with c_m4:
+                    jam_mulai = st.number_input("Jam Mulai", min_value=0, max_value=23, value=waktu_awal_all.hour, key="jm_m")
+                with c_m5:
+                    mnt_mulai = st.number_input("Menit Mulai", min_value=0, max_value=59, value=waktu_awal_all.minute, key="mn_m")
+                with c_m6:
+                    dtk_mulai = st.number_input("Detik Mulai", min_value=0, max_value=59, value=waktu_awal_all.second, key="dt_m")
+
+                st.markdown("**Filter Waktu Akhir (WIB)**")
+                c_a1, c_a2, c_a3, c_a4, c_a5, c_a6 = st.columns(6)
+                with c_a1:
+                    thn_akhir = st.selectbox("Tahun Akhir", tahun_tersedia, index=len(tahun_tersedia) - 1, key="thn_a")
+                with c_a2:
+                    bln_akhir = st.selectbox("Bulan Akhir", list(range(1, 13)), index=waktu_akhir_all.month - 1, key="bln_a")
+                with c_a3:
+                    hari_akhir = st.number_input("Hari Akhir", min_value=1, max_value=31, value=waktu_akhir_all.day, key="hr_a")
+                with c_a4:
+                    jam_akhir = st.number_input("Jam Akhir", min_value=0, max_value=23, value=waktu_akhir_all.hour, key="jm_a")
+                with c_a5:
+                    mnt_akhir = st.number_input("Menit Akhir", min_value=0, max_value=59, value=waktu_akhir_all.minute, key="mn_a")
+                with c_a6:
+                    dtk_akhir = st.number_input("Detik Akhir", min_value=0, max_value=59, value=waktu_akhir_all.second, key="dt_a")
+
+                try:
+                    ts_mulai = pd.Timestamp(
+                        year=int(thn_mulai), month=int(bln_mulai), day=int(hari_mulai),
+                        hour=int(jam_mulai), minute=int(mnt_mulai), second=int(dtk_mulai),
+                        tz="Asia/Jakarta"
+                    )
+                    ts_akhir = pd.Timestamp(
+                        year=int(thn_akhir), month=int(bln_akhir), day=int(hari_akhir),
+                        hour=int(jam_akhir), minute=int(mnt_akhir), second=int(dtk_akhir),
+                        tz="Asia/Jakarta"
+                    )
+                    df_filtered = df[(df["Waktu_WIB"] >= ts_mulai) & (df["Waktu_WIB"] <= ts_akhir)]
+                    st.caption(f"Menampilkan **{len(df_filtered):,} data** pada rentang {ts_mulai.strftime('%Y-%m-%d %H:%M:%S')} s.d. {ts_akhir.strftime('%Y-%m-%d %H:%M:%S')} WIB.")
+                except ValueError:
+                    st.error("Kombinasi tanggal tidak valid (contoh: tanggal 31 pada bulan yang hanya memiliki 30 hari).")
+
+        df_tampil = df_filtered[["entry_id", "Waktu_WIB", "EC", "TDS", "Turbidity", "Status_Teks"]].sort_values(by="entry_id", ascending=False).copy()
+        df_tampil["Waktu_WIB"] = df_tampil["Waktu_WIB"].dt.strftime("%Y-%m-%d %H:%M:%S WIB")
 
         col_log1, col_log2 = st.columns([2, 1])
         with col_log1:
-            df_tampil = df[["entry_id", "Waktu_WIB", "EC", "TDS", "Turbidity", "Status_Teks"]].sort_values(by="entry_id", ascending=False)
             csv_data = df_tampil.to_csv(index=False).encode("utf-8")
             st.download_button(
-                label=f"⬇️ Unduh Log Data ({len(df):,} Baris .CSV)",
+                label=f"⬇️ Unduh Log Data ({len(df_tampil):,} Baris .CSV)",
                 data=csv_data,
                 file_name="log_kualitas_air_ftg_unpad.csv",
                 mime="text/csv"
