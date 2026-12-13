@@ -754,12 +754,12 @@ def render_halaman_utama():
             df_urut = df_filtered.sort_values(by="entry_id", ascending=False).copy()
             df_tampil = pd.DataFrame({
                 "entry_id": df_urut["entry_id"],
-                "Tanggal": df_urut["Waktu_WIB"].apply(format_tanggal_indonesia),
-                "Jam": df_urut["Waktu_WIB"].apply(format_jam_indonesia),
+                "Tanggal_WIB": df_urut["Waktu_WIB"].apply(format_tanggal_indonesia),
+                "Jam_WIB": df_urut["Waktu_WIB"].apply(format_jam_indonesia),
                 "EC": df_urut["EC"],
                 "TDS": df_urut["TDS"],
                 "Turbidity": df_urut["Turbidity"],
-                "Status": df_urut["Status_Teks"]
+                "Status_Teks": df_urut["Status_Teks"]
             })
 
             col_log1, col_log2 = st.columns([2, 1])
