@@ -778,7 +778,21 @@ def render_halaman_utama():
                         st.cache_data.clear()
                         st.rerun()
 
-            st.dataframe(df_tampil, use_container_width=True, hide_index=True, height=520)
+            st.dataframe(
+                df_tampil,
+                use_container_width=True,
+                hide_index=True,
+                height=520,
+                column_config={
+                    "entry_id": st.column_config.NumberColumn("entry_id", width=75),
+                    "Tanggal": st.column_config.TextColumn("Tanggal", width=210),
+                    "Jam": st.column_config.TextColumn("Jam", width=110),
+                    "EC": st.column_config.NumberColumn("EC", width=80),
+                    "TDS": st.column_config.NumberColumn("TDS", width=80),
+                    "Turbidity": st.column_config.NumberColumn("Turbidity", width=90),
+                    "Status": st.column_config.TextColumn("Status", width=380),
+                }
+            )
 
         with tab_menu:
             st.subheader("Kontrol Pembaruan & Jumlah Data Historis")
