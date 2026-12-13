@@ -1,4 +1,5 @@
 import streamlit as st
+import streamlit.components.v1 as components
 import pandas as pd
 import requests
 import plotly.graph_objects as go
@@ -418,6 +419,15 @@ try:
                 <div class="rec-box-ok">REKOMENDASI: AIR DAPAT DIGUNAKAN UNTUK KEPERLUAN DOMESTIK. PERTAHANKAN PEMANTAUAN RUTIN DAN PERAWATAN SUMUR.</div>
             </div>
             """, unsafe_allow_html=True)
+
+            # Reset status alarm Android saat air kembali aman
+            components.html("""
+            <script>
+                if (window.parent && window.parent.AndroidAlarmBridge) {
+                    window.parent.AndroidAlarmBridge.resetWaterAlert();
+                }
+            </script>
+            """, height=0)
         else:
             st.markdown(f"""
             <div class="status-banner-bad">
@@ -429,6 +439,18 @@ try:
                 <div class="rec-box-bad">REKOMENDASI: LAKUKAN PENYARINGAN / FILTRASI SEBELUM DIGUNAKAN UNTUK KEPERLUAN DOMESTIK DAN PERIKSA KONDISI SUMUR.</div>
             </div>
             """, unsafe_allow_html=True)
+
+            # Kirim sinyal getar & alarm ke aplikasi Android saat air tidak aman
+            components.html("""
+            <script>
+                if (window.parent && window.parent.AndroidAlarmBridge) {
+                    window.parent.AndroidAlarmBridge.triggerWaterAlert(
+                        "PERINGATAN KUALITAS AIR!",
+                        "Parameter air sumur FTG melewati batas aman Permenkes!"
+                    );
+                }
+            </script>
+            """, height=0)
 
         g_kiri, g_kanan = st.columns(2)
 
@@ -578,6 +600,13 @@ try:
 
 except Exception as e:
     st.error(f"Terjadi kendala koneksi ke ThingSpeak: {e}")
+
+# Footer Kredit Pembuat Aplikasi
+st.markdown("""
+<div style="text-align: center; margin-top: 28px; padding-top: 12px; border-top: 1px solid #cbd5e1; font-size: 0.85rem; font-weight: 600; color: #475569;">
+    Created by Irfan — Teknik Geologi FTG Unpad &nbsp;|&nbsp; Sistem Pemantauan Kualitas Air Sumur
+</div>
+""", unsafe_allow_html=True)
 
 if auto_refresh:
     time.sleep(20)
