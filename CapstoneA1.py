@@ -104,17 +104,16 @@ st.markdown("""
         color: #1e293b !important;
         opacity: 1 !important;
     }
-    [role="tab"] *,
     [role="tab"] p,
-    [role="tab"] span,
-    [role="tab"] div {
+    [role="tab"] span {
         color: #1e293b !important;
         -webkit-text-fill-color: #1e293b !important;
         font-weight: 600 !important;
         font-size: 0.98rem !important;
         opacity: 1 !important;
     }
-    [role="tab"][aria-selected="true"] * {
+    [role="tab"][aria-selected="true"] p,
+    [role="tab"][aria-selected="true"] span {
         color: #b91c1c !important;
         -webkit-text-fill-color: #b91c1c !important;
         font-weight: 700 !important;
@@ -123,9 +122,9 @@ st.markdown("""
         background-color: #b91c1c !important;
     }
 
-    /* Pastikan teks, input, & tombol di dalam tab Detail, Log, & Pengaturan tetap gelap */
-    .stMarkdown h1, .stMarkdown h2, .stMarkdown h3, .stMarkdown p, .stMarkdown span,
-    [data-testid="stAlert"] *, label, [data-testid="stWidgetLabel"] * {
+    /* Pastikan teks, input, & tombol tetap gelap tanpa mengganggu kanvas tabel */
+    .stMarkdown h1, .stMarkdown h2, .stMarkdown h3, .stMarkdown p,
+    [data-testid="stAlert"] p, [data-testid="stWidgetLabel"] p {
         color: #142638 !important;
     }
     .stDownloadButton button, .stButton button {
@@ -134,7 +133,7 @@ st.markdown("""
         border: 1px solid #cbd5e1 !important;
         font-weight: 700 !important;
     }
-    .stDownloadButton button *, .stButton button * {
+    .stDownloadButton button p, .stButton button p {
         color: #142638 !important;
         -webkit-text-fill-color: #142638 !important;
     }
@@ -279,6 +278,25 @@ if "jumlah_tampil" not in st.session_state:
 if "auto_refresh" not in st.session_state:
     st.session_state.auto_refresh = True
 
+def aktifkan_semua_data():
+    st.session_state.tampilkan_semua = True
+    st.session_state.radio_mode_data = "Tampilkan Seluruh Data Log (Maks. 8000)"
+    st.cache_data.clear()
+
+def ubah_mode_dari_radio():
+    pilihan = st.session_state.radio_mode_data
+    st.session_state.tampilkan_semua = (pilihan == "Tampilkan Seluruh Data Log (Maks. 8000)")
+    st.cache_data.clear()
+
+def ubah_mode_dari_sidebar():
+    st.session_state.tampilkan_semua = st.session_state.sb_semua
+    st.session_state.radio_mode_data = (
+        "Tampilkan Seluruh Data Log (Maks. 8000)"
+        if st.session_state.tampilkan_semua
+        else "Batasi Jumlah Data Terbaru (Slider)"
+    )
+    st.cache_data.clear()
+
 # ==========================================
 # 4. FUNGSI PENARIKAN DATA THINGSPEAK
 # ==========================================
@@ -383,10 +401,11 @@ def render_kartu_sensor(judul, ikon_svg, nilai_str, nilai_angka, maks_skala, bat
 # ==========================================
 with st.sidebar:
     st.header("⚙️ Pengaturan Dashboard")
-    st.session_state.tampilkan_semua = st.checkbox(
+    st.checkbox(
         "Tampilkan Seluruh Data Log (Maks. 8000)",
         value=st.session_state.tampilkan_semua,
-        key="sb_semua"
+        key="sb_semua",
+        on_change=ubah_mode_dari_sidebar
     )
     if not st.session_state.tampilkan_semua:
         st.session_state.jumlah_tampil = st.slider(
@@ -407,440 +426,450 @@ with st.sidebar:
         st.rerun()
 
 # ==========================================
-# 7. PENARIKAN DATA & RENDER UTAMA (NON-BLOCKING FRAGMENT)
+# 7. PENARIKAN DATA & RENDER UTAMA
 # ==========================================
-interval_refresh = "20s" if st.session_state.auto_refresh else None
+jumlah_tarik = 8000 if st.session_state.tampilkan_semua else st.session_state.jumlah_tampil
 
-@st.fragment(run_every=interval_refresh)
-def render_halaman_utama():
-    jumlah_tarik = 8000 if st.session_state.tampilkan_semua else st.session_state.jumlah_tampil
+try:
+    df, total_entri_channel = ambil_data_thingspeak(CHANNEL_ID, READ_API_KEY, jumlah_tarik)
 
-    try:
-        df, total_entri_channel = ambil_data_thingspeak(CHANNEL_ID, READ_API_KEY, jumlah_tarik)
+    if df.empty:
+        st.warning("Belum ada data di ThingSpeak Channel 3607926.")
+        st.stop()
 
-        if df.empty:
-            st.warning("Belum ada data di ThingSpeak Channel 3607926.")
+    terbaru = df.iloc[-1]
+    dt_wib = terbaru["Waktu_WIB"]
+    nama_hari_hdr = NAMA_HARI_DICT[dt_wib.weekday()].upper()
+    nama_bulan_hdr = NAMA_BULAN_LIST[dt_wib.month - 1].upper()
+    waktu_header = f"{nama_hari_hdr}, {dt_wib.day} {nama_bulan_hdr} {dt_wib.year}, {dt_wib.strftime('%H:%M:%S')} WIB"
+
+    st.markdown('<div class="main-title">SISTEM PEMANTAUAN KUALITAS AIR SUMUR FTG UNPAD</div>', unsafe_allow_html=True)
+    st.markdown(
+        f'<div class="sub-title">DATA REAL-TIME &nbsp;|&nbsp; LOKASI: FTG UNPAD JATINANGOR &nbsp;|&nbsp; '
+        f'DATA DIMUAT: {len(df):,} DARI {total_entri_channel:,} ENTRI &nbsp;|&nbsp; TERAKHIR DIPERBARUI: {waktu_header}</div>',
+        unsafe_allow_html=True
+    )
+
+    tab_dash, tab_detail, tab_log, tab_menu = st.tabs(["Dashboard", "Detail Parameter", "Log Data", "Pengaturan"])
+
+    # Hanya Tab Dashboard yang auto-refresh agar saat scroll/geser tabel di Tab Log Data tidak terganggu
+    interval_dash = "20s" if st.session_state.auto_refresh else None
+
+    @st.fragment(run_every=interval_dash)
+    def render_tab_dashboard():
+        df_live, _ = ambil_data_thingspeak(CHANNEL_ID, READ_API_KEY, jumlah_tarik)
+        if df_live.empty:
             return
+        terbaru_live = df_live.iloc[-1]
 
-        terbaru = df.iloc[-1]
-        dt_wib = terbaru["Waktu_WIB"]
-        nama_hari_hdr = NAMA_HARI_DICT[dt_wib.weekday()].upper()
-        nama_bulan_hdr = NAMA_BULAN_LIST[dt_wib.month - 1].upper()
-        waktu_header = f"{nama_hari_hdr}, {dt_wib.day} {nama_bulan_hdr} {dt_wib.year}, {dt_wib.strftime('%H:%M:%S')} WIB"
+        col1, col2, col3 = st.columns(3)
 
-        st.markdown('<div class="main-title">SISTEM PEMANTAUAN KUALITAS AIR SUMUR FTG UNPAD</div>', unsafe_allow_html=True)
-        st.markdown(
-            f'<div class="sub-title">DATA REAL-TIME &nbsp;|&nbsp; LOKASI: FTG UNPAD JATINANGOR &nbsp;|&nbsp; '
-            f'DATA DIMUAT: {len(df):,} DARI {total_entri_channel:,} ENTRI &nbsp;|&nbsp; TERAKHIR DIPERBARUI: {waktu_header}</div>',
-            unsafe_allow_html=True
+        ikon_ec = '<svg width="22" height="22" viewBox="0 0 24 24" fill="#2980b9"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>'
+        ikon_tds = '<svg width="22" height="22" viewBox="0 0 24 24" fill="#27ae60"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>'
+        ikon_turb = '<svg width="22" height="22" viewBox="0 0 24 24" fill="#7d3c98"><circle cx="12" cy="12" r="7"/><circle cx="6" cy="17" r="2"/><circle cx="18" cy="7" r="1.5"/></svg>'
+
+        with col1:
+            render_kartu_sensor(
+                judul="DAYA HANTAR LISTRIK (EC)",
+                ikon_svg=ikon_ec,
+                nilai_str=f"{terbaru_live['EC']:.0f} µS/cm",
+                nilai_angka=terbaru_live["EC"],
+                maks_skala=1200,
+                batas_aman=BATAS_EC,
+                teks_batas=f"BATAS PERMENKES: {BATAS_EC} µS/cm",
+                warna_utama="#2980b9",
+                warna_track="#d6eaf8"
+            )
+
+        with col2:
+            render_kartu_sensor(
+                judul="TOTAL PADATAN TERLARUT (TDS)",
+                ikon_svg=ikon_tds,
+                nilai_str=f"{terbaru_live['TDS']:.0f} ppm",
+                nilai_angka=terbaru_live["TDS"],
+                maks_skala=600,
+                batas_aman=BATAS_TDS,
+                teks_batas=f"BATAS PERMENKES: {BATAS_TDS} ppm",
+                warna_utama="#27ae60",
+                warna_track="#d4efdf"
+            )
+
+        with col3:
+            render_kartu_sensor(
+                judul="KEKERUHAN (TURBIDITY)",
+                ikon_svg=ikon_turb,
+                nilai_str=f"{terbaru_live['Turbidity']:.1f} NTU",
+                nilai_angka=terbaru_live["Turbidity"],
+                maks_skala=6,
+                batas_aman=BATAS_TURBIDITY,
+                teks_batas=f"BATAS PERMENKES: {BATAS_TURBIDITY} NTU",
+                warna_utama="#7d3c98",
+                warna_track="#ebdef0"
+            )
+
+        semua_aman = (terbaru_live["EC"] <= BATAS_EC) and (terbaru_live["TDS"] <= BATAS_TDS) and (terbaru_live["Turbidity"] <= BATAS_TURBIDITY)
+
+        if semua_aman:
+            st.markdown("""
+            <div class="status-banner-ok">
+                <div class="banner-main">STATUS KUALITAS AIR: BAIK (AMAN DIGUNAKAN)</div>
+                <div class="banner-sub">PARAMETER MEMENUHI SYARAT (Permenkes No. 2 Tahun 2023)</div>
+            </div>
+            <div class="rec-row">
+                <div class="rec-arrow">↳</div>
+                <div class="rec-box-ok">REKOMENDASI: AIR DAPAT DIGUNAKAN UNTUK KEPERLUAN DOMESTIK. PERTAHANKAN PEMANTAUAN RUTIN DAN PERAWATAN SUMUR.</div>
+            </div>
+            """, unsafe_allow_html=True)
+
+            components.html("""
+            <script>
+                if (window.parent && window.parent.AndroidAlarmBridge) {
+                    window.parent.AndroidAlarmBridge.resetWaterAlert();
+                }
+            </script>
+            """, height=0)
+        else:
+            st.markdown(f"""
+            <div class="status-banner-bad">
+                <div class="banner-main">STATUS KUALITAS AIR: TIDAK MEMENUHI SYARAT (WASPADA)</div>
+                <div class="banner-sub">{terbaru_live['Status_Teks']} (Permenkes No. 2 Tahun 2023)</div>
+            </div>
+            <div class="rec-row">
+                <div class="rec-arrow" style="color:#c0392b !important;">↳</div>
+                <div class="rec-box-bad">REKOMENDASI: LAKUKAN PENYARINGAN / FILTRASI SEBELUM DIGUNAKAN UNTUK KEPERLUAN DOMESTIK DAN PERIKSA KONDISI SUMUR.</div>
+            </div>
+            """, unsafe_allow_html=True)
+
+            components.html("""
+            <script>
+                if (window.parent && window.parent.AndroidAlarmBridge) {
+                    window.parent.AndroidAlarmBridge.triggerWaterAlert(
+                        "PERINGATAN KUALITAS AIR!",
+                        "Parameter air sumur FTG melewati batas aman Permenkes!"
+                    );
+                }
+            </script>
+            """, height=0)
+
+        g_kiri, g_kanan = st.columns(2)
+
+        with g_kiri:
+            with st.container(border=True):
+                st.markdown('<div class="chart-title">TREN EC DAN TDS</div>', unsafe_allow_html=True)
+                fig_ec_tds = make_subplots(specs=[[{"secondary_y": True}]])
+
+                fig_ec_tds.add_hrect(y0=600, y1=1000, fillcolor="rgba(41, 128, 185, 0.12)", line_width=0, secondary_y=False)
+                fig_ec_tds.add_hrect(y0=600, y1=800, fillcolor="rgba(39, 174, 96, 0.10)", line_width=0, secondary_y=False)
+
+                fig_ec_tds.add_trace(
+                    go.Scatter(
+                        x=df_live["Waktu_WIB"], y=df_live["EC"],
+                        mode="lines+markers", name="EC",
+                        line=dict(color="#2980b9", width=2.5, shape="spline"),
+                        marker=dict(size=5, color="#2980b9")
+                    ),
+                    secondary_y=False
+                )
+                fig_ec_tds.add_trace(
+                    go.Scatter(
+                        x=df_live["Waktu_WIB"], y=df_live["TDS"],
+                        mode="lines+markers", name="TDS",
+                        line=dict(color="#27ae60", width=2.5, shape="spline"),
+                        marker=dict(size=5, color="#27ae60")
+                    ),
+                    secondary_y=True
+                )
+
+                fig_ec_tds.update_layout(
+                    height=330,
+                    margin=dict(l=65, r=65, t=38, b=50),
+                    plot_bgcolor="white",
+                    paper_bgcolor="white",
+                    font=dict(color="#142638", size=12),
+                    legend=dict(
+                        orientation="h", yanchor="bottom", y=1.03, xanchor="center", x=0.5,
+                        font=dict(color="#142638", size=12)
+                    ),
+                    hovermode="x unified"
+                )
+                fig_ec_tds.update_xaxes(
+                    showgrid=False,
+                    tickformat="%H:%M:%S<br>%d %b %Y",
+                    nticks=6,
+                    tickfont=dict(color="#142638", size=11),
+                    automargin=True
+                )
+                fig_ec_tds.update_yaxes(
+                    title_text="EC (µS/cm)",
+                    title_font=dict(color="#142638", size=12),
+                    title_standoff=10,
+                    tickfont=dict(color="#142638", size=11),
+                    range=[0, 1200],
+                    dtick=200,
+                    gridcolor="#e2e8f0",
+                    automargin=True,
+                    secondary_y=False
+                )
+                fig_ec_tds.update_yaxes(
+                    title_text="TDS (ppm)",
+                    title_font=dict(color="#142638", size=12),
+                    title_standoff=10,
+                    tickfont=dict(color="#142638", size=11),
+                    range=[0, 600],
+                    dtick=100,
+                    showgrid=False,
+                    automargin=True,
+                    secondary_y=True
+                )
+
+                st.plotly_chart(fig_ec_tds, use_container_width=True, theme=None)
+
+        with g_kanan:
+            with st.container(border=True):
+                st.markdown('<div class="chart-title">TREN KEKERUHAN</div>', unsafe_allow_html=True)
+                fig_turb = go.Figure()
+                fig_turb.add_trace(
+                    go.Scatter(
+                        x=df_live["Waktu_WIB"], y=df_live["Turbidity"],
+                        mode="lines+markers", name="Turbidity",
+                        line=dict(color="#7d3c98", width=2.5, shape="spline"),
+                        marker=dict(size=5, color="#7d3c98")
+                    )
+                )
+                fig_turb.update_layout(
+                    height=330,
+                    margin=dict(l=60, r=25, t=38, b=50),
+                    plot_bgcolor="white",
+                    paper_bgcolor="white",
+                    font=dict(color="#142638", size=12),
+                    showlegend=False,
+                    hovermode="x unified"
+                )
+                fig_turb.update_xaxes(
+                    showgrid=False,
+                    tickformat="%H:%M:%S<br>%d %b %Y",
+                    nticks=6,
+                    tickfont=dict(color="#142638", size=11),
+                    automargin=True
+                )
+                fig_turb.update_yaxes(
+                    title_text="Kekeruhan (NTU)",
+                    title_font=dict(color="#142638", size=12),
+                    title_standoff=10,
+                    tickfont=dict(color="#142638", size=11),
+                    range=[0, 6],
+                    dtick=1,
+                    gridcolor="#e2e8f0",
+                    automargin=True
+                )
+
+                st.plotly_chart(fig_turb, use_container_width=True, theme=None)
+
+    with tab_dash:
+        render_tab_dashboard()
+
+    with tab_detail:
+        st.subheader(f"Ringkasan Statistik Pengukuran ({len(df):,} Data)")
+        stat_df = pd.DataFrame({
+            "Parameter": ["Daya Hantar Listrik (EC)", "Total Padatan Terlarut (TDS)", "Kekeruhan (Turbidity)"],
+            "Satuan": ["µS/cm", "ppm", "NTU"],
+            "Nilai Terkini": [round(terbaru["EC"], 2), round(terbaru["TDS"], 2), round(terbaru["Turbidity"], 2)],
+            "Rata-rata": [round(df["EC"].mean(), 2), round(df["TDS"].mean(), 2), round(df["Turbidity"].mean(), 2)],
+            "Minimum": [round(df["EC"].min(), 2), round(df["TDS"].min(), 2), round(df["Turbidity"].min(), 2)],
+            "Maksimum": [round(df["EC"].max(), 2), round(df["TDS"].max(), 2), round(df["Turbidity"].max(), 2)],
+            "Batas Permenkes": [f"≤ {BATAS_EC} µS/cm", f"≤ {BATAS_TDS} ppm", f"≤ {BATAS_TURBIDITY} NTU"]
+        })
+        st.dataframe(stat_df, use_container_width=True, hide_index=True)
+
+    with tab_log:
+        st.subheader("Riwayat Data Bank ThingSpeak (WIB)")
+        waktu_awal_all = df["Waktu_WIB"].iloc[0]
+        waktu_akhir_all = df["Waktu_WIB"].iloc[-1]
+        st.info(
+            f"Total data dimuat: **{len(df):,} entri** (dari **{total_entri_channel:,} entri** di Channel {CHANNEL_ID}) | "
+            f"Rentang: **{format_waktu_indonesia(waktu_awal_all)}** s.d. **{format_waktu_indonesia(waktu_akhir_all)}**"
         )
 
-        tab_dash, tab_detail, tab_log, tab_menu = st.tabs(["Dashboard", "Detail Parameter", "Log Data", "Pengaturan"])
+        aktifkan_filter_waktu = st.checkbox(
+            "🔍 Aktifkan Filter Waktu (Tahun, Nama Bulan, Tanggal, Jam, Menit, Detik)",
+            value=False,
+            key="chk_filter_waktu"
+        )
+        df_filtered = df.copy()
 
-        with tab_dash:
-            col1, col2, col3 = st.columns(3)
+        wadah_filter = st.empty()
 
-            ikon_ec = '<svg width="22" height="22" viewBox="0 0 24 24" fill="#2980b9"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>'
-            ikon_tds = '<svg width="22" height="22" viewBox="0 0 24 24" fill="#27ae60"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>'
-            ikon_turb = '<svg width="22" height="22" viewBox="0 0 24 24" fill="#7d3c98"><circle cx="12" cy="12" r="7"/><circle cx="6" cy="17" r="2"/><circle cx="18" cy="7" r="1.5"/></svg>'
+        if aktifkan_filter_waktu:
+            with wadah_filter.container(border=True):
+                tahun_tersedia = sorted(df["Waktu_WIB"].dt.year.unique().tolist())
 
-            with col1:
-                render_kartu_sensor(
-                    judul="DAYA HANTAR LISTRIK (EC)",
-                    ikon_svg=ikon_ec,
-                    nilai_str=f"{terbaru['EC']:.0f} µS/cm",
-                    nilai_angka=terbaru["EC"],
-                    maks_skala=1200,
-                    batas_aman=BATAS_EC,
-                    teks_batas=f"BATAS PERMENKES: {BATAS_EC} µS/cm",
-                    warna_utama="#2980b9",
-                    warna_track="#d6eaf8"
+                filter_nama_hari = st.selectbox(
+                    "Filter Berdasarkan Nama Hari:",
+                    options=OPSI_NAMA_HARI,
+                    index=0,
+                    key="filter_hari_nama"
                 )
 
-            with col2:
-                render_kartu_sensor(
-                    judul="TOTAL PADATAN TERLARUT (TDS)",
-                    ikon_svg=ikon_tds,
-                    nilai_str=f"{terbaru['TDS']:.0f} ppm",
-                    nilai_angka=terbaru["TDS"],
-                    maks_skala=600,
-                    batas_aman=BATAS_TDS,
-                    teks_batas=f"BATAS PERMENKES: {BATAS_TDS} ppm",
-                    warna_utama="#27ae60",
-                    warna_track="#d4efdf"
+                st.markdown("**Filter Waktu Mulai (WIB)**")
+                c_m1, c_m2, c_m3, c_m4, c_m5, c_m6 = st.columns([1.2, 1.5, 1.8, 1.0, 1.0, 1.0])
+                with c_m1:
+                    thn_mulai = st.selectbox("Tahun Mulai", tahun_tersedia, index=0, key="thn_m")
+                with c_m2:
+                    nama_bln_mulai = st.selectbox(
+                        "Bulan Mulai", NAMA_BULAN_LIST, index=waktu_awal_all.month - 1, key="bln_m"
+                    )
+                    bln_mulai = NAMA_BULAN_LIST.index(nama_bln_mulai) + 1
+                with c_m3:
+                    opsi_tgl_m = buat_opsi_tanggal_bernama(thn_mulai, bln_mulai)
+                    idx_tgl_m = min(waktu_awal_all.day - 1, len(opsi_tgl_m) - 1)
+                    pilih_tgl_m = st.selectbox("Tanggal Mulai", opsi_tgl_m, index=idx_tgl_m, key="tgl_m")
+                    tgl_mulai = int(pilih_tgl_m.split(" ")[0])
+                with c_m4:
+                    jam_mulai = st.number_input("Jam Mulai", min_value=0, max_value=23, value=waktu_awal_all.hour, key="jm_m")
+                with c_m5:
+                    mnt_mulai = st.number_input("Menit Mulai", min_value=0, max_value=59, value=waktu_awal_all.minute, key="mn_m")
+                with c_m6:
+                    dtk_mulai = st.number_input("Detik Mulai", min_value=0, max_value=59, value=waktu_awal_all.second, key="dt_m")
+
+                st.markdown("**Filter Waktu Akhir (WIB)**")
+                c_a1, c_a2, c_a3, c_a4, c_a5, c_a6 = st.columns([1.2, 1.5, 1.8, 1.0, 1.0, 1.0])
+                with c_a1:
+                    thn_akhir = st.selectbox("Tahun Akhir", tahun_tersedia, index=len(tahun_tersedia) - 1, key="thn_a")
+                with c_a2:
+                    nama_bln_akhir = st.selectbox(
+                        "Bulan Akhir", NAMA_BULAN_LIST, index=waktu_akhir_all.month - 1, key="bln_a"
+                    )
+                    bln_akhir = NAMA_BULAN_LIST.index(nama_bln_akhir) + 1
+                with c_a3:
+                    opsi_tgl_a = buat_opsi_tanggal_bernama(thn_akhir, bln_akhir)
+                    idx_tgl_a = min(waktu_akhir_all.day - 1, len(opsi_tgl_a) - 1)
+                    pilih_tgl_a = st.selectbox("Tanggal Akhir", opsi_tgl_a, index=idx_tgl_a, key="tgl_a")
+                    tgl_akhir = int(pilih_tgl_a.split(" ")[0])
+                with c_a4:
+                    jam_akhir = st.number_input("Jam Akhir", min_value=0, max_value=23, value=waktu_akhir_all.hour, key="jm_a")
+                with c_a5:
+                    mnt_akhir = st.number_input("Menit Akhir", min_value=0, max_value=59, value=waktu_akhir_all.minute, key="mn_a")
+                with c_a6:
+                    dtk_akhir = st.number_input("Detik Akhir", min_value=0, max_value=59, value=waktu_akhir_all.second, key="dt_a")
+
+                ts_mulai = pd.Timestamp(
+                    year=int(thn_mulai), month=int(bln_mulai), day=int(tgl_mulai),
+                    hour=int(jam_mulai), minute=int(mnt_mulai), second=int(dtk_mulai),
+                    tz="Asia/Jakarta"
+                )
+                ts_akhir = pd.Timestamp(
+                    year=int(thn_akhir), month=int(bln_akhir), day=int(tgl_akhir),
+                    hour=int(jam_akhir), minute=int(mnt_akhir), second=int(dtk_akhir),
+                    tz="Asia/Jakarta"
                 )
 
-            with col3:
-                render_kartu_sensor(
-                    judul="KEKERUHAN (TURBIDITY)",
-                    ikon_svg=ikon_turb,
-                    nilai_str=f"{terbaru['Turbidity']:.1f} NTU",
-                    nilai_angka=terbaru["Turbidity"],
-                    maks_skala=6,
-                    batas_aman=BATAS_TURBIDITY,
-                    teks_batas=f"BATAS PERMENKES: {BATAS_TURBIDITY} NTU",
-                    warna_utama="#7d3c98",
-                    warna_track="#ebdef0"
+                df_filtered = df[(df["Waktu_WIB"] >= ts_mulai) & (df["Waktu_WIB"] <= ts_akhir)]
+
+                if filter_nama_hari != "Semua Hari":
+                    kode_hari_target = OPSI_NAMA_HARI.index(filter_nama_hari) - 1
+                    df_filtered = df_filtered[df_filtered["Waktu_WIB"].dt.weekday == kode_hari_target]
+
+                st.caption(
+                    f"Menampilkan **{len(df_filtered):,} data** ({filter_nama_hari}) pada rentang "
+                    f"**{format_waktu_indonesia(ts_mulai)}** s.d. **{format_waktu_indonesia(ts_akhir)}**."
+                )
+        else:
+            wadah_filter.empty()
+
+        # Pisahkan kolom Tanggal dan Jam serta ubah nama kolom menjadi Tanggal, Jam, dan Status
+        df_urut = df_filtered.sort_values(by="entry_id", ascending=False).reset_index(drop=True)
+        df_tampil = pd.DataFrame({
+            "entry_id": df_urut["entry_id"].astype(int),
+            "Tanggal": df_urut["Waktu_WIB"].apply(format_tanggal_indonesia).astype(str),
+            "Jam": df_urut["Waktu_WIB"].apply(format_jam_indonesia).astype(str),
+            "EC": df_urut["EC"].astype(float),
+            "TDS": df_urut["TDS"].astype(float),
+            "Turbidity": df_urut["Turbidity"].astype(float),
+            "Status": df_urut["Status_Teks"].astype(str)
+        })
+
+        col_log1, col_log2 = st.columns([2, 1])
+        with col_log1:
+            csv_data = df_tampil.to_csv(index=False).encode("utf-8")
+            st.download_button(
+                label=f"⬇️ Unduh Log Data ({len(df_tampil):,} Baris .CSV)",
+                data=csv_data,
+                file_name="log_kualitas_air_ftg_unpad.csv",
+                mime="text/csv"
+            )
+        with col_log2:
+            if not st.session_state.tampilkan_semua:
+                st.button(
+                    "📋 Muat Semua Data Log (Maks. 8000)",
+                    use_container_width=True,
+                    on_click=aktifkan_semua_data,
+                    key="btn_muat_semua_log"
                 )
 
-            semua_aman = (terbaru["EC"] <= BATAS_EC) and (terbaru["TDS"] <= BATAS_TDS) and (terbaru["Turbidity"] <= BATAS_TURBIDITY)
+        st.dataframe(
+            df_tampil,
+            use_container_width=True,
+            hide_index=True,
+            height=520,
+            key="tabel_log_data_utama",
+            column_config={
+                "entry_id": st.column_config.NumberColumn("entry_id", width="small", pinned=True),
+                "Tanggal": st.column_config.TextColumn("Tanggal", width="medium"),
+                "Jam": st.column_config.TextColumn("Jam", width="small"),
+                "EC": st.column_config.NumberColumn("EC", width="small", format="%.2f"),
+                "TDS": st.column_config.NumberColumn("TDS", width="small", format="%.2f"),
+                "Turbidity": st.column_config.NumberColumn("Turbidity", width="small", format="%.2f"),
+                "Status": st.column_config.TextColumn("Status", width="large"),
+            }
+        )
 
-            if semua_aman:
-                st.markdown("""
-                <div class="status-banner-ok">
-                    <div class="banner-main">STATUS KUALITAS AIR: BAIK (AMAN DIGUNAKAN)</div>
-                    <div class="banner-sub">PARAMETER MEMENUHI SYARAT (Permenkes No. 2 Tahun 2023)</div>
-                </div>
-                <div class="rec-row">
-                    <div class="rec-arrow">↳</div>
-                    <div class="rec-box-ok">REKOMENDASI: AIR DAPAT DIGUNAKAN UNTUK KEPERLUAN DOMESTIK. PERTAHANKAN PEMANTAUAN RUTIN DAN PERAWATAN SUMUR.</div>
-                </div>
-                """, unsafe_allow_html=True)
+    with tab_menu:
+        st.subheader("Kontrol Pembaruan & Jumlah Data Historis")
+        st.info(f"Terhubung ke ThingSpeak Channel ID: **{CHANNEL_ID}** | Total rekaman historis di server: **{total_entri_channel:,} titik**.")
 
-                components.html("""
-                <script>
-                    if (window.parent && window.parent.AndroidAlarmBridge) {
-                        window.parent.AndroidAlarmBridge.resetWaterAlert();
-                    }
-                </script>
-                """, height=0)
-            else:
-                st.markdown(f"""
-                <div class="status-banner-bad">
-                    <div class="banner-main">STATUS KUALITAS AIR: TIDAK MEMENUHI SYARAT (WASPADA)</div>
-                    <div class="banner-sub">{terbaru['Status_Teks']} (Permenkes No. 2 Tahun 2023)</div>
-                </div>
-                <div class="rec-row">
-                    <div class="rec-arrow" style="color:#c0392b !important;">↳</div>
-                    <div class="rec-box-bad">REKOMENDASI: LAKUKAN PENYARINGAN / FILTRASI SEBELUM DIGUNAKAN UNTUK KEPERLUAN DOMESTIK DAN PERIKSA KONDISI SUMUR.</div>
-                </div>
-                """, unsafe_allow_html=True)
+        opsi_radio = ["Batasi Jumlah Data Terbaru (Slider)", "Tampilkan Seluruh Data Log (Maks. 8000)"]
+        if "radio_mode_data" not in st.session_state:
+            st.session_state.radio_mode_data = opsi_radio[1] if st.session_state.tampilkan_semua else opsi_radio[0]
 
-                components.html("""
-                <script>
-                    if (window.parent && window.parent.AndroidAlarmBridge) {
-                        window.parent.AndroidAlarmBridge.triggerWaterAlert(
-                            "PERINGATAN KUALITAS AIR!",
-                            "Parameter air sumur FTG melewati batas aman Permenkes!"
-                        );
-                    }
-                </script>
-                """, height=0)
+        st.radio(
+            "Pilih Mode Jumlah Data Historis:",
+            options=opsi_radio,
+            key="radio_mode_data",
+            on_change=ubah_mode_dari_radio
+        )
 
-            g_kiri, g_kanan = st.columns(2)
-
-            with g_kiri:
-                with st.container(border=True):
-                    st.markdown('<div class="chart-title">TREN EC DAN TDS</div>', unsafe_allow_html=True)
-                    fig_ec_tds = make_subplots(specs=[[{"secondary_y": True}]])
-
-                    fig_ec_tds.add_hrect(y0=600, y1=1000, fillcolor="rgba(41, 128, 185, 0.12)", line_width=0, secondary_y=False)
-                    fig_ec_tds.add_hrect(y0=600, y1=800, fillcolor="rgba(39, 174, 96, 0.10)", line_width=0, secondary_y=False)
-
-                    fig_ec_tds.add_trace(
-                        go.Scatter(
-                            x=df["Waktu_WIB"], y=df["EC"],
-                            mode="lines+markers", name="EC",
-                            line=dict(color="#2980b9", width=2.5, shape="spline"),
-                            marker=dict(size=5, color="#2980b9")
-                        ),
-                        secondary_y=False
-                    )
-                    fig_ec_tds.add_trace(
-                        go.Scatter(
-                            x=df["Waktu_WIB"], y=df["TDS"],
-                            mode="lines+markers", name="TDS",
-                            line=dict(color="#27ae60", width=2.5, shape="spline"),
-                            marker=dict(size=5, color="#27ae60")
-                        ),
-                        secondary_y=True
-                    )
-
-                    fig_ec_tds.update_layout(
-                        height=330,
-                        margin=dict(l=65, r=65, t=38, b=50),
-                        plot_bgcolor="white",
-                        paper_bgcolor="white",
-                        font=dict(color="#142638", size=12),
-                        legend=dict(
-                            orientation="h", yanchor="bottom", y=1.03, xanchor="center", x=0.5,
-                            font=dict(color="#142638", size=12)
-                        ),
-                        hovermode="x unified"
-                    )
-                    fig_ec_tds.update_xaxes(
-                        showgrid=False,
-                        tickformat="%H:%M:%S<br>%d %b %Y",
-                        nticks=6,
-                        tickfont=dict(color="#142638", size=11),
-                        automargin=True
-                    )
-                    fig_ec_tds.update_yaxes(
-                        title_text="EC (µS/cm)",
-                        title_font=dict(color="#142638", size=12),
-                        title_standoff=10,
-                        tickfont=dict(color="#142638", size=11),
-                        range=[0, 1200],
-                        dtick=200,
-                        gridcolor="#e2e8f0",
-                        automargin=True,
-                        secondary_y=False
-                    )
-                    fig_ec_tds.update_yaxes(
-                        title_text="TDS (ppm)",
-                        title_font=dict(color="#142638", size=12),
-                        title_standoff=10,
-                        tickfont=dict(color="#142638", size=11),
-                        range=[0, 600],
-                        dtick=100,
-                        showgrid=False,
-                        automargin=True,
-                        secondary_y=True
-                    )
-
-                    st.plotly_chart(fig_ec_tds, use_container_width=True, theme=None)
-
-            with g_kanan:
-                with st.container(border=True):
-                    st.markdown('<div class="chart-title">TREN KEKERUHAN</div>', unsafe_allow_html=True)
-                    fig_turb = go.Figure()
-                    fig_turb.add_trace(
-                        go.Scatter(
-                            x=df["Waktu_WIB"], y=df["Turbidity"],
-                            mode="lines+markers", name="Turbidity",
-                            line=dict(color="#7d3c98", width=2.5, shape="spline"),
-                            marker=dict(size=5, color="#7d3c98")
-                        )
-                    )
-                    fig_turb.update_layout(
-                        height=330,
-                        margin=dict(l=60, r=25, t=38, b=50),
-                        plot_bgcolor="white",
-                        paper_bgcolor="white",
-                        font=dict(color="#142638", size=12),
-                        showlegend=False,
-                        hovermode="x unified"
-                    )
-                    fig_turb.update_xaxes(
-                        showgrid=False,
-                        tickformat="%H:%M:%S<br>%d %b %Y",
-                        nticks=6,
-                        tickfont=dict(color="#142638", size=11),
-                        automargin=True
-                    )
-                    fig_turb.update_yaxes(
-                        title_text="Kekeruhan (NTU)",
-                        title_font=dict(color="#142638", size=12),
-                        title_standoff=10,
-                        tickfont=dict(color="#142638", size=11),
-                        range=[0, 6],
-                        dtick=1,
-                        gridcolor="#e2e8f0",
-                        automargin=True
-                    )
-
-                    st.plotly_chart(fig_turb, use_container_width=True, theme=None)
-
-        with tab_detail:
-            st.subheader(f"Ringkasan Statistik Pengukuran ({len(df):,} Data)")
-            stat_df = pd.DataFrame({
-                "Parameter": ["Daya Hantar Listrik (EC)", "Total Padatan Terlarut (TDS)", "Kekeruhan (Turbidity)"],
-                "Satuan": ["µS/cm", "ppm", "NTU"],
-                "Nilai Terkini": [round(terbaru["EC"], 2), round(terbaru["TDS"], 2), round(terbaru["Turbidity"], 2)],
-                "Rata-rata": [round(df["EC"].mean(), 2), round(df["TDS"].mean(), 2), round(df["Turbidity"].mean(), 2)],
-                "Minimum": [round(df["EC"].min(), 2), round(df["TDS"].min(), 2), round(df["Turbidity"].min(), 2)],
-                "Maksimum": [round(df["EC"].max(), 2), round(df["TDS"].max(), 2), round(df["Turbidity"].max(), 2)],
-                "Batas Permenkes": [f"≤ {BATAS_EC} µS/cm", f"≤ {BATAS_TDS} ppm", f"≤ {BATAS_TURBIDITY} NTU"]
-            })
-            st.dataframe(stat_df, use_container_width=True, hide_index=True)
-
-        with tab_log:
-            st.subheader("Riwayat Data Bank ThingSpeak (WIB)")
-            waktu_awal_all = df["Waktu_WIB"].iloc[0]
-            waktu_akhir_all = df["Waktu_WIB"].iloc[-1]
-            st.info(
-                f"Total data dimuat: **{len(df):,} entri** (dari **{total_entri_channel:,} entri** di Channel {CHANNEL_ID}) | "
-                f"Rentang: **{format_waktu_indonesia(waktu_awal_all)}** s.d. **{format_waktu_indonesia(waktu_akhir_all)}**"
-            )
-
-            aktifkan_filter_waktu = st.checkbox(
-                "🔍 Aktifkan Filter Waktu (Tahun, Nama Bulan, Tanggal, Jam, Menit, Detik)",
-                value=False,
-                key="chk_filter_waktu"
-            )
-            df_filtered = df.copy()
-
-            # Wadah kosong agar elemen lama langsung terhapus bersih tanpa sisa abu-abu
-            wadah_filter = st.empty()
-
-            if aktifkan_filter_waktu:
-                with wadah_filter.container(border=True):
-                    tahun_tersedia = sorted(df["Waktu_WIB"].dt.year.unique().tolist())
-
-                    filter_nama_hari = st.selectbox(
-                        "Filter Berdasarkan Nama Hari:",
-                        options=OPSI_NAMA_HARI,
-                        index=0,
-                        key="filter_hari_nama"
-                    )
-
-                    st.markdown("**Filter Waktu Mulai (WIB)**")
-                    c_m1, c_m2, c_m3, c_m4, c_m5, c_m6 = st.columns([1.2, 1.5, 1.8, 1.0, 1.0, 1.0])
-                    with c_m1:
-                        thn_mulai = st.selectbox("Tahun Mulai", tahun_tersedia, index=0, key="thn_m")
-                    with c_m2:
-                        nama_bln_mulai = st.selectbox(
-                            "Bulan Mulai", NAMA_BULAN_LIST, index=waktu_awal_all.month - 1, key="bln_m"
-                        )
-                        bln_mulai = NAMA_BULAN_LIST.index(nama_bln_mulai) + 1
-                    with c_m3:
-                        opsi_tgl_m = buat_opsi_tanggal_bernama(thn_mulai, bln_mulai)
-                        idx_tgl_m = min(waktu_awal_all.day - 1, len(opsi_tgl_m) - 1)
-                        pilih_tgl_m = st.selectbox("Tanggal Mulai", opsi_tgl_m, index=idx_tgl_m, key="tgl_m")
-                        tgl_mulai = int(pilih_tgl_m.split(" ")[0])
-                    with c_m4:
-                        jam_mulai = st.number_input("Jam Mulai", min_value=0, max_value=23, value=waktu_awal_all.hour, key="jm_m")
-                    with c_m5:
-                        mnt_mulai = st.number_input("Menit Mulai", min_value=0, max_value=59, value=waktu_awal_all.minute, key="mn_m")
-                    with c_m6:
-                        dtk_mulai = st.number_input("Detik Mulai", min_value=0, max_value=59, value=waktu_awal_all.second, key="dt_m")
-
-                    st.markdown("**Filter Waktu Akhir (WIB)**")
-                    c_a1, c_a2, c_a3, c_a4, c_a5, c_a6 = st.columns([1.2, 1.5, 1.8, 1.0, 1.0, 1.0])
-                    with c_a1:
-                        thn_akhir = st.selectbox("Tahun Akhir", tahun_tersedia, index=len(tahun_tersedia) - 1, key="thn_a")
-                    with c_a2:
-                        nama_bln_akhir = st.selectbox(
-                            "Bulan Akhir", NAMA_BULAN_LIST, index=waktu_akhir_all.month - 1, key="bln_a"
-                        )
-                        bln_akhir = NAMA_BULAN_LIST.index(nama_bln_akhir) + 1
-                    with c_a3:
-                        opsi_tgl_a = buat_opsi_tanggal_bernama(thn_akhir, bln_akhir)
-                        idx_tgl_a = min(waktu_akhir_all.day - 1, len(opsi_tgl_a) - 1)
-                        pilih_tgl_a = st.selectbox("Tanggal Akhir", opsi_tgl_a, index=idx_tgl_a, key="tgl_a")
-                        tgl_akhir = int(pilih_tgl_a.split(" ")[0])
-                    with c_a4:
-                        jam_akhir = st.number_input("Jam Akhir", min_value=0, max_value=23, value=waktu_akhir_all.hour, key="jm_a")
-                    with c_a5:
-                        mnt_akhir = st.number_input("Menit Akhir", min_value=0, max_value=59, value=waktu_akhir_all.minute, key="mn_a")
-                    with c_a6:
-                        dtk_akhir = st.number_input("Detik Akhir", min_value=0, max_value=59, value=waktu_akhir_all.second, key="dt_a")
-
-                    ts_mulai = pd.Timestamp(
-                        year=int(thn_mulai), month=int(bln_mulai), day=int(tgl_mulai),
-                        hour=int(jam_mulai), minute=int(mnt_mulai), second=int(dtk_mulai),
-                        tz="Asia/Jakarta"
-                    )
-                    ts_akhir = pd.Timestamp(
-                        year=int(thn_akhir), month=int(bln_akhir), day=int(tgl_akhir),
-                        hour=int(jam_akhir), minute=int(mnt_akhir), second=int(dtk_akhir),
-                        tz="Asia/Jakarta"
-                    )
-
-                    df_filtered = df[(df["Waktu_WIB"] >= ts_mulai) & (df["Waktu_WIB"] <= ts_akhir)]
-
-                    if filter_nama_hari != "Semua Hari":
-                        kode_hari_target = OPSI_NAMA_HARI.index(filter_nama_hari) - 1
-                        df_filtered = df_filtered[df_filtered["Waktu_WIB"].dt.weekday == kode_hari_target]
-
-                    st.caption(
-                        f"Menampilkan **{len(df_filtered):,} data** ({filter_nama_hari}) pada rentang "
-                        f"**{format_waktu_indonesia(ts_mulai)}** s.d. **{format_waktu_indonesia(ts_akhir)}**."
-                    )
-            else:
-                wadah_filter.empty()
-
-            # Pisahkan kolom Tanggal dan Jam serta ubah nama kolom menjadi Tanggal, Jam, dan Status
-            df_urut = df_filtered.sort_values(by="entry_id", ascending=False).copy()
-            df_tampil = pd.DataFrame({
-                "entry_id": df_urut["entry_id"],
-                "Tanggal": df_urut["Waktu_WIB"].apply(format_tanggal_indonesia),
-                "Jam": df_urut["Waktu_WIB"].apply(format_jam_indonesia),
-                "EC": df_urut["EC"],
-                "TDS": df_urut["TDS"],
-                "Turbidity": df_urut["Turbidity"],
-                "Status": df_urut["Status_Teks"]
-            })
-
-            col_log1, col_log2 = st.columns([2, 1])
-            with col_log1:
-                csv_data = df_tampil.to_csv(index=False).encode("utf-8")
-                st.download_button(
-                    label=f"⬇️ Unduh Log Data ({len(df_tampil):,} Baris .CSV)",
-                    data=csv_data,
-                    file_name="log_kualitas_air_ftg_unpad.csv",
-                    mime="text/csv"
+        wadah_slider_pengaturan = st.empty()
+        if not st.session_state.tampilkan_semua:
+            with wadah_slider_pengaturan.container():
+                st.session_state.jumlah_tampil = st.slider(
+                    "Geser atau tentukan berapa banyak data terbaru yang ditampilkan:",
+                    min_value=20,
+                    max_value=2000,
+                    value=st.session_state.jumlah_tampil,
+                    step=10,
+                    key="slider_pengaturan_data"
                 )
-            with col_log2:
-                if not st.session_state.tampilkan_semua:
-                    if st.button("📋 Muat Semua Data Log (Maks. 8000)", use_container_width=True):
-                        st.session_state.tampilkan_semua = True
-                        st.cache_data.clear()
-                        st.rerun()
+        else:
+            wadah_slider_pengaturan.empty()
 
-            st.dataframe(
-                df_tampil,
-                use_container_width=True,
-                hide_index=True,
-                height=520,
-                column_config={
-                    "entry_id": st.column_config.NumberColumn("entry_id", width=75),
-                    "Tanggal": st.column_config.TextColumn("Tanggal", width=210),
-                    "Jam": st.column_config.TextColumn("Jam", width=110),
-                    "EC": st.column_config.NumberColumn("EC", width=80),
-                    "TDS": st.column_config.NumberColumn("TDS", width=80),
-                    "Turbidity": st.column_config.NumberColumn("Turbidity", width=90),
-                    "Status": st.column_config.TextColumn("Status", width=380),
-                }
-            )
+        st.session_state.auto_refresh = st.toggle(
+            "Auto-Refresh Otomatis (setiap 20 detik)",
+            value=st.session_state.auto_refresh,
+            key="toggle_auto_refresh"
+        )
 
-        with tab_menu:
-            st.subheader("Kontrol Pembaruan & Jumlah Data Historis")
-            st.info(f"Terhubung ke ThingSpeak Channel ID: **{CHANNEL_ID}** | Total rekaman historis di server: **{total_entri_channel:,} titik**.")
+        col_btn1, col_btn2 = st.columns(2)
+        with col_btn1:
+            if st.button("✅ Terapkan Jumlah Data", use_container_width=True, key="btn_terapkan_data"):
+                st.cache_data.clear()
+                st.rerun()
+        with col_btn2:
+            if st.button("🔄 Paksa Muat Ulang Data dari ThingSpeak", use_container_width=True, key="btn_muat_ulang_ts"):
+                st.cache_data.clear()
+                st.rerun()
 
-            opsi_tampil = st.radio(
-                "Pilih Mode Jumlah Data Historis:",
-                options=["Batasi Jumlah Data Terbaru (Slider)", "Tampilkan Seluruh Data Log (Maks. 8000)"],
-                index=1 if st.session_state.tampilkan_semua else 0,
-                key="radio_mode_data"
-            )
-
-            wadah_slider_pengaturan = st.empty()
-            if opsi_tampil == "Batasi Jumlah Data Terbaru (Slider)":
-                st.session_state.tampilkan_semua = False
-                with wadah_slider_pengaturan.container():
-                    st.session_state.jumlah_tampil = st.slider(
-                        "Geser atau tentukan berapa banyak data terbaru yang ditampilkan:",
-                        min_value=20,
-                        max_value=2000,
-                        value=st.session_state.jumlah_tampil,
-                        step=10,
-                        key="slider_pengaturan_data"
-                    )
-            else:
-                st.session_state.tampilkan_semua = True
-                wadah_slider_pengaturan.empty()
-
-            st.session_state.auto_refresh = st.toggle(
-                "Auto-Refresh Otomatis (setiap 20 detik)",
-                value=st.session_state.auto_refresh,
-                key="toggle_auto_refresh"
-            )
-
-            col_btn1, col_btn2 = st.columns(2)
-            with col_btn1:
-                if st.button("✅ Terapkan Jumlah Data", use_container_width=True):
-                    st.cache_data.clear()
-                    st.rerun()
-            with col_btn2:
-                if st.button("🔄 Paksa Muat Ulang Data dari ThingSpeak", use_container_width=True):
-                    st.cache_data.clear()
-                    st.rerun()
-
-    except Exception as e:
-        st.error(f"Terjadi kendala koneksi ke ThingSpeak: {e}")
-
-render_halaman_utama()
+except Exception as e:
+    st.error(f"Terjadi kendala koneksi ke ThingSpeak: {e}")
 
 # Footer Kredit Pembuat Aplikasi
 st.markdown("""
