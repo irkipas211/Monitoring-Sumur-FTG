@@ -39,7 +39,7 @@ st.set_page_config(
 )
 
 # ==========================================
-# 2. CUSTOM CSS: MODE TERANG & MENU GAYA TAB RAPI
+# 2. CUSTOM CSS: MODE TERANG & MENU NAMA SAJA
 # ==========================================
 st.markdown("""
 <style>
@@ -110,40 +110,56 @@ st.markdown("""
         line-height: 1.2;
     }
 
-    /* Tampilan navigasi seperti tab sebelumnya (garis bawah rapi & warna aktif merah marun) */
-    div[data-testid="stRadio"] > div[role="radiogroup"] {
+    /* Navigasi langsung nama saja tanpa lingkaran radio */
+    .st-key-halaman_aktif div[role="radiogroup"] {
         display: flex !important;
         flex-direction: row !important;
         flex-wrap: wrap !important;
+        align-items: center !important;
         gap: 24px !important;
         border-bottom: 1px solid #cbd5e1 !important;
         padding-bottom: 0px !important;
         margin-bottom: 10px !important;
         background-color: transparent !important;
     }
-    div[data-testid="stRadio"] > div[role="radiogroup"] > label {
+    .st-key-halaman_aktif div[role="radiogroup"] > label {
+        position: relative !important;
         background-color: transparent !important;
         border: none !important;
-        border-bottom: 2px solid transparent !important;
+        border-bottom: 2.5px solid transparent !important;
         border-radius: 0px !important;
-        padding: 0 4px 8px 4px !important;
+        padding: 4px 2px 8px 2px !important;
         margin: 0 !important;
         cursor: pointer !important;
     }
-    div[data-testid="stRadio"] > div[role="radiogroup"] > label > div:first-child {
+    /* Sembunyikan lingkaran / input radio khusus menu halaman */
+    .st-key-halaman_aktif div[role="radiogroup"] > label > div:first-child,
+    .st-key-halaman_aktif div[role="radiogroup"] > label input[type="radio"],
+    .st-key-halaman_aktif div[role="radiogroup"] > label svg {
         display: none !important;
+        visibility: hidden !important;
+        width: 0 !important;
+        height: 0 !important;
+        opacity: 0 !important;
+        position: absolute !important;
+        pointer-events: none !important;
     }
-    div[data-testid="stRadio"] > div[role="radiogroup"] > label p {
+    .st-key-halaman_aktif div[role="radiogroup"] > label [data-testid="stMarkdownContainer"] {
+        margin-left: 0 !important;
+        padding-left: 0 !important;
+    }
+    .st-key-halaman_aktif div[role="radiogroup"] > label p {
         color: #1e293b !important;
         -webkit-text-fill-color: #1e293b !important;
         font-weight: 600 !important;
         font-size: 0.92rem !important;
         margin: 0 !important;
+        padding: 0 !important;
     }
-    div[data-testid="stRadio"] > div[role="radiogroup"] > label:has(input:checked) {
+    .st-key-halaman_aktif div[role="radiogroup"] > label:has(input:checked) {
         border-bottom: 2.5px solid #b91c1c !important;
     }
-    div[data-testid="stRadio"] > div[role="radiogroup"] > label:has(input:checked) p {
+    .st-key-halaman_aktif div[role="radiogroup"] > label:has(input:checked) p {
         color: #b91c1c !important;
         -webkit-text-fill-color: #b91c1c !important;
         font-weight: 700 !important;
