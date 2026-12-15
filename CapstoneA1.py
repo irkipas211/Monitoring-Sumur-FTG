@@ -38,7 +38,7 @@ st.set_page_config(
 )
 
 # ==========================================
-# 2. CUSTOM CSS: MODE TERANG & 1 LAYAR TANPA SCROLL (FLEX 100VH)
+# 2. CUSTOM CSS: MODE TERANG & KUNCI SCROLL KHUSUS DASHBOARD
 # ==========================================
 st.markdown("""
 <style>
@@ -57,29 +57,34 @@ st.markdown("""
         font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     }
 
-    /* Kunci 1 layar penuh tanpa scroll halaman & tarik bagian bawah naik */
+    /* Default: scroll normal untuk Detail Parameter, Log Data, dan Pengaturan */
     html, body, #root, .stApp,
     [data-testid="stAppViewContainer"],
     [data-testid="stMain"],
     [data-testid="stMainBlockContainer"],
     section.main,
     .main .block-container {
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+        height: auto !important;
+        min-height: 100vh !important;
+    }
+
+    /* Hanya saat #dash-lock-active ada (di tab Dashboard): kunci 1 layar tanpa scroll */
+    .stApp:has(#dash-lock-active),
+    .stApp:has(#dash-lock-active) [data-testid="stAppViewContainer"],
+    .stApp:has(#dash-lock-active) [data-testid="stMain"],
+    .stApp:has(#dash-lock-active) [data-testid="stMainBlockContainer"],
+    .stApp:has(#dash-lock-active) section.main {
         height: 100vh !important;
         max-height: 100vh !important;
         min-height: 100vh !important;
         overflow: hidden !important;
     }
 
-    [data-testid="stMainBlockContainer"] > div {
-        height: 100% !important;
-        display: flex !important;
-        flex-direction: column !important;
-        justify-content: space-between !important;
-    }
-
     [data-testid="stHeader"] {
-        height: 1.35rem !important;
-        min-height: 1.35rem !important;
+        height: 1.5rem !important;
+        min-height: 1.5rem !important;
         background-color: transparent !important;
     }
     [data-testid="stHeader"] *,
@@ -93,41 +98,41 @@ st.markdown("""
     }
 
     .block-container {
-        padding-top: 1.25rem !important;
-        padding-bottom: 0.25rem !important;
-        padding-left: 0.85rem !important;
-        padding-right: 0.85rem !important;
+        padding-top: 1.6rem !important;
+        padding-bottom: 1rem !important;
+        padding-left: 0.9rem !important;
+        padding-right: 0.9rem !important;
         max-width: 100% !important;
     }
 
     .main-title {
-        font-size: 1.28rem;
+        font-size: 1.38rem;
         font-weight: 800;
         color: #142638 !important;
         letter-spacing: -0.4px;
         margin-bottom: 1px;
-        line-height: 1.12;
-    }
-    .sub-title {
-        font-size: 0.68rem;
-        font-weight: 600;
-        color: #334155 !important;
-        margin-bottom: 4px;
         line-height: 1.15;
     }
+    .sub-title {
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: #334155 !important;
+        margin-bottom: 6px;
+        line-height: 1.2;
+    }
 
-    /* Tab kompak */
+    /* Tab */
     [role="tablist"] {
         gap: 16px !important;
         border-bottom: 1px solid #cbd5e1 !important;
-        margin-bottom: 5px !important;
+        margin-bottom: 8px !important;
         background-color: transparent !important;
     }
     [role="tab"] {
-        height: 24px !important;
+        height: 28px !important;
         background-color: transparent !important;
         border: none !important;
-        padding: 0 2px 3px 2px !important;
+        padding: 0 2px 4px 2px !important;
         color: #1e293b !important;
         opacity: 1 !important;
     }
@@ -136,7 +141,7 @@ st.markdown("""
         color: #1e293b !important;
         -webkit-text-fill-color: #1e293b !important;
         font-weight: 600 !important;
-        font-size: 0.80rem !important;
+        font-size: 0.84rem !important;
         opacity: 1 !important;
     }
     [role="tab"][aria-selected="true"] p,
@@ -158,51 +163,38 @@ st.markdown("""
         color: #142638 !important;
         border: 1px solid #cbd5e1 !important;
         font-weight: 700 !important;
-        padding-top: 0.2rem !important;
-        padding-bottom: 0.2rem !important;
-        min-height: 2rem !important;
     }
     .stDownloadButton button p, .stButton button p {
         color: #142638 !important;
         -webkit-text-fill-color: #142638 !important;
-        font-size: 0.78rem !important;
     }
 
-    /* Padatkan alert & subheader pada tab Log Data / Detail / Pengaturan */
-    [data-testid="stAlert"] {
-        padding: 0.35rem 0.65rem !important;
-        margin-bottom: 0.35rem !important;
-    }
-    .stCheckbox {
-        margin-bottom: 0.25rem !important;
-    }
-
-    /* Kartu Parameter Atas */
+    /* Kartu Parameter */
     .sensor-card {
         background-color: #ffffff;
         border-radius: 10px;
-        padding: 6px 12px;
+        padding: 9px 14px;
         box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
         border: 1px solid #e2e8f0;
-        margin-bottom: 4px;
+        margin-bottom: 8px;
     }
     .card-header {
         display: flex;
         justify-content: space-between;
         align-items: center;
         font-weight: 800;
-        font-size: 0.78rem;
+        font-size: 0.84rem;
         color: #142638 !important;
-        margin-bottom: 1px;
+        margin-bottom: 2px;
     }
     .card-body {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        margin: 1px 0 2px 0;
+        margin: 2px 0 4px 0;
     }
     .card-value {
-        font-size: 1.35rem;
+        font-size: 1.50rem;
         font-weight: 800;
         color: #142638 !important;
         letter-spacing: -0.4px;
@@ -211,11 +203,11 @@ st.markdown("""
     .card-footer {
         display: flex;
         justify-content: space-between;
-        font-size: 0.64rem;
+        font-size: 0.68rem;
         font-weight: 700;
         color: #334155 !important;
         border-top: 1px solid #f1f5f9;
-        padding-top: 2px;
+        padding-top: 4px;
     }
     .status-ok { color: #1e8449 !important; }
     .status-warn { color: #c0392b !important; }
@@ -225,45 +217,45 @@ st.markdown("""
         background-color: #229954;
         color: #ffffff !important;
         border-radius: 8px;
-        padding: 6px 12px;
+        padding: 9px 14px;
         text-align: center;
         box-shadow: 0 2px 6px rgba(34, 153, 84, 0.2);
-        margin: 2px 0 3px 0;
+        margin: 4px 0 6px 0;
     }
     .status-banner-bad {
         background-color: #c0392b;
         color: #ffffff !important;
         border-radius: 8px;
-        padding: 6px 12px;
+        padding: 9px 14px;
         text-align: center;
         box-shadow: 0 2px 6px rgba(192, 57, 43, 0.2);
-        margin: 2px 0 3px 0;
+        margin: 4px 0 6px 0;
     }
     .banner-main {
-        font-size: 0.94rem;
+        font-size: 1.02rem;
         font-weight: 800;
         color: #ffffff !important;
         -webkit-text-fill-color: #ffffff !important;
         letter-spacing: 0.2px;
-        line-height: 1.15;
+        line-height: 1.2;
     }
     .banner-sub {
-        font-size: 0.70rem;
+        font-size: 0.74rem;
         font-weight: 500;
         color: #ffffff !important;
         -webkit-text-fill-color: #ffffff !important;
         opacity: 0.95;
-        margin-top: 1px;
-        line-height: 1.15;
+        margin-top: 2px;
+        line-height: 1.2;
     }
     .rec-row {
         display: flex;
         align-items: center;
-        gap: 6px;
-        margin-bottom: 4px;
+        gap: 8px;
+        margin-bottom: 8px;
     }
     .rec-arrow {
-        font-size: 1.05rem;
+        font-size: 1.15rem;
         font-weight: 800;
         color: #229954 !important;
         line-height: 1;
@@ -274,11 +266,11 @@ st.markdown("""
         color: #ffffff !important;
         -webkit-text-fill-color: #ffffff !important;
         border-radius: 6px;
-        padding: 4px 10px;
-        font-size: 0.70rem;
+        padding: 6px 12px;
+        font-size: 0.74rem;
         font-weight: 700;
         letter-spacing: 0.1px;
-        line-height: 1.18;
+        line-height: 1.25;
     }
     .rec-box-bad {
         flex: 1;
@@ -286,38 +278,39 @@ st.markdown("""
         color: #ffffff !important;
         -webkit-text-fill-color: #ffffff !important;
         border-radius: 6px;
-        padding: 4px 10px;
-        font-size: 0.70rem;
+        padding: 6px 12px;
+        font-size: 0.74rem;
         font-weight: 700;
         letter-spacing: 0.1px;
-        line-height: 1.18;
+        line-height: 1.25;
     }
 
-    /* Kartu Putih untuk Grafik Bawah */
+    /* Kartu Putih untuk Grafik */
     div[data-testid="stVerticalBlockBorderWrapper"] {
         background-color: #ffffff !important;
         border-radius: 10px !important;
         border: 1px solid #e2e8f0 !important;
         box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05) !important;
-        padding: 4px 8px 2px 8px !important;
+        padding: 8px 10px 4px 10px !important;
+        margin-bottom: 10px !important;
     }
     .chart-title {
-        font-size: 0.80rem;
+        font-size: 0.86rem;
         font-weight: 800;
         color: #142638 !important;
-        margin-bottom: 0px;
+        margin-bottom: 2px;
         padding-left: 2px;
-        line-height: 1.12;
+        line-height: 1.2;
     }
     .compact-footer {
         text-align: center;
-        margin-top: 2px;
-        padding-top: 2px;
+        margin-top: 8px;
+        padding-top: 4px;
         border-top: 1px solid #cbd5e1;
-        font-size: 0.66rem;
+        font-size: 0.70rem;
         font-weight: 600;
         color: #475569;
-        line-height: 1.15;
+        line-height: 1.2;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -411,16 +404,16 @@ def format_waktu_indonesia(ts):
 def buat_svg_gauge(nilai, maks_skala, warna_utama, warna_track):
     rasio = max(0.0, min(float(nilai) / float(maks_skala), 1.0))
     sudut_rad = math.pi * (1.0 - rasio)
-    cx, cy, r = 52, 49, 38
+    cx, cy, r = 56, 52, 40
     x_end = cx + r * math.cos(sudut_rad)
     y_end = cy - r * math.sin(sudut_rad)
     x_jarum = cx + (r - 8) * math.cos(sudut_rad)
     y_jarum = cy - (r - 8) * math.sin(sudut_rad)
 
     return f"""
-    <svg width="104" height="54" viewBox="0 0 104 54">
-        <path d="M 14 49 A 38 38 0 0 1 90 49" fill="none" stroke="{warna_track}" stroke-width="10" stroke-linecap="round"/>
-        <path d="M 14 49 A 38 38 0 0 1 {x_end:.1f} {y_end:.1f}" fill="none" stroke="{warna_utama}" stroke-width="10" stroke-linecap="round"/>
+    <svg width="112" height="58" viewBox="0 0 112 58">
+        <path d="M 16 52 A 40 40 0 0 1 96 52" fill="none" stroke="{warna_track}" stroke-width="10" stroke-linecap="round"/>
+        <path d="M 16 52 A 40 40 0 0 1 {x_end:.1f} {y_end:.1f}" fill="none" stroke="{warna_utama}" stroke-width="10" stroke-linecap="round"/>
         <line x1="{cx}" y1="{cy}" x2="{x_jarum:.1f}" y2="{y_jarum:.1f}" stroke="{warna_utama}" stroke-width="3" stroke-linecap="round"/>
         <circle cx="{cx}" cy="{cy}" r="4" fill="{warna_utama}"/>
     </svg>
@@ -449,6 +442,121 @@ def render_kartu_sensor(judul, ikon_svg, nilai_str, nilai_angka, maks_skala, bat
     </div>
     """
     st.markdown(html_kartu, unsafe_allow_html=True)
+
+def render_grafik_tren(df_chart, tinggi_chart=250):
+    g_kiri, g_kanan = st.columns(2)
+
+    with g_kiri:
+        with st.container(border=True):
+            st.markdown('<div class="chart-title">TREN EC DAN TDS</div>', unsafe_allow_html=True)
+            fig_ec_tds = make_subplots(specs=[[{"secondary_y": True}]])
+
+            fig_ec_tds.add_hrect(y0=600, y1=1000, fillcolor="rgba(41, 128, 185, 0.12)", line_width=0, secondary_y=False)
+            fig_ec_tds.add_hrect(y0=600, y1=800, fillcolor="rgba(39, 174, 96, 0.10)", line_width=0, secondary_y=False)
+
+            fig_ec_tds.add_trace(
+                go.Scatter(
+                    x=df_chart["Waktu_WIB"], y=df_chart["EC"],
+                    mode="lines+markers", name="EC",
+                    line=dict(color="#2980b9", width=2.2, shape="spline"),
+                    marker=dict(size=4, color="#2980b9")
+                ),
+                secondary_y=False
+            )
+            fig_ec_tds.add_trace(
+                go.Scatter(
+                    x=df_chart["Waktu_WIB"], y=df_chart["TDS"],
+                    mode="lines+markers", name="TDS",
+                    line=dict(color="#27ae60", width=2.2, shape="spline"),
+                    marker=dict(size=4, color="#27ae60")
+                ),
+                secondary_y=True
+            )
+
+            fig_ec_tds.update_layout(
+                height=tinggi_chart,
+                margin=dict(l=52, r=52, t=24, b=34),
+                plot_bgcolor="white",
+                paper_bgcolor="white",
+                font=dict(color="#142638", size=10),
+                legend=dict(
+                    orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5,
+                    font=dict(color="#142638", size=10)
+                ),
+                hovermode="x unified"
+            )
+            fig_ec_tds.update_xaxes(
+                showgrid=False,
+                tickformat="%H:%M:%S<br>%d %b %Y",
+                nticks=6,
+                tickfont=dict(color="#142638", size=9),
+                automargin=True
+            )
+            fig_ec_tds.update_yaxes(
+                title_text="EC (µS/cm)",
+                title_font=dict(color="#142638", size=10),
+                title_standoff=6,
+                tickfont=dict(color="#142638", size=9),
+                range=[0, 1200],
+                dtick=300,
+                gridcolor="#e2e8f0",
+                automargin=True,
+                secondary_y=False
+            )
+            fig_ec_tds.update_yaxes(
+                title_text="TDS (ppm)",
+                title_font=dict(color="#142638", size=10),
+                title_standoff=6,
+                tickfont=dict(color="#142638", size=9),
+                range=[0, 600],
+                dtick=150,
+                showgrid=False,
+                automargin=True,
+                secondary_y=True
+            )
+
+            st.plotly_chart(fig_ec_tds, use_container_width=True, theme=None)
+
+    with g_kanan:
+        with st.container(border=True):
+            st.markdown('<div class="chart-title">TREN KEKERUHAN</div>', unsafe_allow_html=True)
+            fig_turb = go.Figure()
+            fig_turb.add_trace(
+                go.Scatter(
+                    x=df_chart["Waktu_WIB"], y=df_chart["Turbidity"],
+                    mode="lines+markers", name="Turbidity",
+                    line=dict(color="#7d3c98", width=2.2, shape="spline"),
+                    marker=dict(size=4, color="#7d3c98")
+                )
+            )
+            fig_turb.update_layout(
+                height=tinggi_chart,
+                margin=dict(l=50, r=20, t=24, b=34),
+                plot_bgcolor="white",
+                paper_bgcolor="white",
+                font=dict(color="#142638", size=10),
+                showlegend=False,
+                hovermode="x unified"
+            )
+            fig_turb.update_xaxes(
+                showgrid=False,
+                tickformat="%H:%M:%S<br>%d %b %Y",
+                nticks=6,
+                tickfont=dict(color="#142638", size=9),
+                automargin=True
+            )
+            fig_turb.update_yaxes(
+                title_text="Kekeruhan (NTU)",
+                title_font=dict(color="#142638", size=10),
+                title_standoff=6,
+                tickfont=dict(color="#142638", size=9),
+                range=[0, 6],
+                dtick=2,
+                gridcolor="#e2e8f0",
+                automargin=True
+            )
+
+            st.plotly_chart(fig_turb, use_container_width=True, theme=None)
 
 # ==========================================
 # 6. KONTROL SIDEBAR
@@ -510,6 +618,9 @@ try:
 
     @st.fragment(run_every=interval_dash)
     def render_tab_dashboard():
+        # Penanda CSS agar hanya tab Dashboard yang terkunci tanpa scroll
+        st.markdown('<div id="dash-lock-active"></div>', unsafe_allow_html=True)
+
         df_live, _ = ambil_data_thingspeak(CHANNEL_ID, READ_API_KEY, jumlah_tarik)
         if df_live.empty:
             return
@@ -517,9 +628,9 @@ try:
 
         col1, col2, col3 = st.columns(3)
 
-        ikon_ec = '<svg width="15" height="15" viewBox="0 0 24 24" fill="#2980b9"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>'
-        ikon_tds = '<svg width="15" height="15" viewBox="0 0 24 24" fill="#27ae60"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>'
-        ikon_turb = '<svg width="15" height="15" viewBox="0 0 24 24" fill="#7d3c98"><circle cx="12" cy="12" r="7"/><circle cx="6" cy="17" r="2"/><circle cx="18" cy="7" r="1.5"/></svg>'
+        ikon_ec = '<svg width="16" height="16" viewBox="0 0 24 24" fill="#2980b9"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>'
+        ikon_tds = '<svg width="16" height="16" viewBox="0 0 24 24" fill="#27ae60"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>'
+        ikon_turb = '<svg width="16" height="16" viewBox="0 0 24 24" fill="#7d3c98"><circle cx="12" cy="12" r="7"/><circle cx="6" cy="17" r="2"/><circle cx="18" cy="7" r="1.5"/></svg>'
 
         with col1:
             render_kartu_sensor(
@@ -604,125 +715,11 @@ try:
             </script>
             """, height=0)
 
-        g_kiri, g_kanan = st.columns(2)
-
-        with g_kiri:
-            with st.container(border=True):
-                st.markdown('<div class="chart-title">TREN EC DAN TDS</div>', unsafe_allow_html=True)
-                fig_ec_tds = make_subplots(specs=[[{"secondary_y": True}]])
-
-                fig_ec_tds.add_hrect(y0=600, y1=1000, fillcolor="rgba(41, 128, 185, 0.12)", line_width=0, secondary_y=False)
-                fig_ec_tds.add_hrect(y0=600, y1=800, fillcolor="rgba(39, 174, 96, 0.10)", line_width=0, secondary_y=False)
-
-                fig_ec_tds.add_trace(
-                    go.Scatter(
-                        x=df_live["Waktu_WIB"], y=df_live["EC"],
-                        mode="lines+markers", name="EC",
-                        line=dict(color="#2980b9", width=2, shape="spline"),
-                        marker=dict(size=3.5, color="#2980b9")
-                    ),
-                    secondary_y=False
-                )
-                fig_ec_tds.add_trace(
-                    go.Scatter(
-                        x=df_live["Waktu_WIB"], y=df_live["TDS"],
-                        mode="lines+markers", name="TDS",
-                        line=dict(color="#27ae60", width=2, shape="spline"),
-                        marker=dict(size=3.5, color="#27ae60")
-                    ),
-                    secondary_y=True
-                )
-
-                fig_ec_tds.update_layout(
-                    height=175,
-                    margin=dict(l=46, r=46, t=18, b=24),
-                    plot_bgcolor="white",
-                    paper_bgcolor="white",
-                    font=dict(color="#142638", size=9),
-                    legend=dict(
-                        orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5,
-                        font=dict(color="#142638", size=9)
-                    ),
-                    hovermode="x unified"
-                )
-                fig_ec_tds.update_xaxes(
-                    showgrid=False,
-                    tickformat="%H:%M:%S<br>%d %b %Y",
-                    nticks=5,
-                    tickfont=dict(color="#142638", size=8),
-                    automargin=True
-                )
-                fig_ec_tds.update_yaxes(
-                    title_text="EC (µS/cm)",
-                    title_font=dict(color="#142638", size=9),
-                    title_standoff=4,
-                    tickfont=dict(color="#142638", size=8),
-                    range=[0, 1200],
-                    dtick=300,
-                    gridcolor="#e2e8f0",
-                    automargin=True,
-                    secondary_y=False
-                )
-                fig_ec_tds.update_yaxes(
-                    title_text="TDS (ppm)",
-                    title_font=dict(color="#142638", size=9),
-                    title_standoff=4,
-                    tickfont=dict(color="#142638", size=8),
-                    range=[0, 600],
-                    dtick=150,
-                    showgrid=False,
-                    automargin=True,
-                    secondary_y=True
-                )
-
-                st.plotly_chart(fig_ec_tds, use_container_width=True, theme=None)
-
-        with g_kanan:
-            with st.container(border=True):
-                st.markdown('<div class="chart-title">TREN KEKERUHAN</div>', unsafe_allow_html=True)
-                fig_turb = go.Figure()
-                fig_turb.add_trace(
-                    go.Scatter(
-                        x=df_live["Waktu_WIB"], y=df_live["Turbidity"],
-                        mode="lines+markers", name="Turbidity",
-                        line=dict(color="#7d3c98", width=2, shape="spline"),
-                        marker=dict(size=3.5, color="#7d3c98")
-                    )
-                )
-                fig_turb.update_layout(
-                    height=175,
-                    margin=dict(l=44, r=16, t=18, b=24),
-                    plot_bgcolor="white",
-                    paper_bgcolor="white",
-                    font=dict(color="#142638", size=9),
-                    showlegend=False,
-                    hovermode="x unified"
-                )
-                fig_turb.update_xaxes(
-                    showgrid=False,
-                    tickformat="%H:%M:%S<br>%d %b %Y",
-                    nticks=5,
-                    tickfont=dict(color="#142638", size=8),
-                    automargin=True
-                )
-                fig_turb.update_yaxes(
-                    title_text="Kekeruhan (NTU)",
-                    title_font=dict(color="#142638", size=9),
-                    title_standoff=4,
-                    tickfont=dict(color="#142638", size=8),
-                    range=[0, 6],
-                    dtick=2,
-                    gridcolor="#e2e8f0",
-                    automargin=True
-                )
-
-                st.plotly_chart(fig_turb, use_container_width=True, theme=None)
-
     with tab_dash:
         render_tab_dashboard()
 
     with tab_detail:
-        st.markdown(f"**Ringkasan Statistik Pengukuran ({len(df):,} Data)**")
+        st.subheader(f"Ringkasan Statistik Pengukuran ({len(df):,} Data)")
         stat_df = pd.DataFrame({
             "Parameter": ["Daya Hantar Listrik (EC)", "Total Padatan Terlarut (TDS)", "Kekeruhan (Turbidity)"],
             "Satuan": ["µS/cm", "ppm", "NTU"],
@@ -732,14 +729,14 @@ try:
             "Maksimum": [round(df["EC"].max(), 2), round(df["TDS"].max(), 2), round(df["Turbidity"].max(), 2)],
             "Batas Permenkes": [f"≤ {BATAS_EC} µS/cm", f"≤ {BATAS_TDS} ppm", f"≤ {BATAS_TURBIDITY} NTU"]
         })
-        st.dataframe(stat_df, use_container_width=True, hide_index=True, height=220)
+        st.dataframe(stat_df, use_container_width=True, hide_index=True)
 
     with tab_log:
-        st.markdown("**Riwayat Data Bank ThingSpeak (WIB)**")
+        st.subheader("Riwayat & Grafik Data Bank ThingSpeak (WIB)")
         waktu_awal_all = df["Waktu_WIB"].iloc[0]
         waktu_akhir_all = df["Waktu_WIB"].iloc[-1]
         st.info(
-            f"Data dimuat: **{len(df):,} / {total_entri_channel:,} entri** (Channel {CHANNEL_ID}) | "
+            f"Total data dimuat: **{len(df):,} entri** (dari **{total_entri_channel:,} entri** di Channel {CHANNEL_ID}) | "
             f"Rentang: **{format_waktu_indonesia(waktu_awal_all)}** s.d. **{format_waktu_indonesia(waktu_akhir_all)}**"
         )
 
@@ -749,12 +746,10 @@ try:
             key="chk_filter_waktu"
         )
         df_filtered = df.copy()
-        tinggi_tabel_log = 335
 
         wadah_filter = st.empty()
 
         if aktifkan_filter_waktu:
-            tinggi_tabel_log = 155
             with wadah_filter.container(border=True):
                 tahun_tersedia = sorted(df["Waktu_WIB"].dt.year.unique().tolist())
 
@@ -831,6 +826,12 @@ try:
         else:
             wadah_filter.empty()
 
+        # Bagian Grafik Data Log (mengikuti data yang sedang difilter / dimuat)
+        st.markdown("### Grafik Tren Data Log")
+        render_grafik_tren(df_filtered, tinggi_chart=260)
+
+        # Bagian Tabel Log Data
+        st.markdown("### Tabel Data Log")
         df_urut = df_filtered.sort_values(by="entry_id", ascending=False).reset_index(drop=True)
         df_tampil = pd.DataFrame({
             "entry_id": df_urut["entry_id"].astype(int),
@@ -864,7 +865,7 @@ try:
             df_tampil,
             use_container_width=True,
             hide_index=True,
-            height=tinggi_tabel_log,
+            height=420,
             key="tabel_log_data_utama",
             column_config={
                 "entry_id": st.column_config.NumberColumn("entry_id", width="small", pinned=True),
@@ -878,8 +879,8 @@ try:
         )
 
     with tab_menu:
-        st.markdown("**Kontrol Pembaruan & Jumlah Data Historis**")
-        st.info(f"ThingSpeak Channel ID: **{CHANNEL_ID}** | Total rekaman historis di server: **{total_entri_channel:,} titik**.")
+        st.subheader("Kontrol Pembaruan & Jumlah Data Historis")
+        st.info(f"Terhubung ke ThingSpeak Channel ID: **{CHANNEL_ID}** | Total rekaman historis di server: **{total_entri_channel:,} titik**.")
 
         opsi_radio = ["Batasi Jumlah Data Terbaru (Slider)", "Tampilkan Seluruh Data Log (Maks. 8000)"]
         if "radio_mode_data" not in st.session_state:
