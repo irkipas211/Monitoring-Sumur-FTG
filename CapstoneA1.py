@@ -39,7 +39,7 @@ st.set_page_config(
 )
 
 # ==========================================
-# 2. CUSTOM CSS: MODE TERANG & MENU NAMA SAJA
+# 2. CUSTOM CSS: MODE TERANG & POSISI NAIK KE ATAS
 # ==========================================
 st.markdown("""
 <style>
@@ -72,8 +72,8 @@ st.markdown("""
     }
 
     [data-testid="stHeader"] {
-        height: 1.5rem !important;
-        min-height: 1.5rem !important;
+        height: 0.4rem !important;
+        min-height: 0.4rem !important;
         background-color: transparent !important;
     }
     [data-testid="stHeader"] *,
@@ -87,31 +87,34 @@ st.markdown("""
     }
 
     .block-container {
-        padding-top: 1.6rem !important;
-        padding-bottom: 1rem !important;
-        padding-left: 0.95rem !important;
-        padding-right: 0.95rem !important;
+        padding-top: 0.45rem !important;
+        padding-bottom: 0.6rem !important;
+        padding-left: 0.9rem !important;
+        padding-right: 0.9rem !important;
         max-width: 100% !important;
     }
 
     .main-title {
-        font-size: 1.42rem;
+        font-size: 1.38rem;
         font-weight: 800;
         color: #142638 !important;
         letter-spacing: -0.4px;
-        margin-bottom: 1px;
-        line-height: 1.15;
+        margin-bottom: 0px;
+        line-height: 1.12;
     }
     .sub-title {
-        font-size: 0.74rem;
+        font-size: 0.72rem;
         font-weight: 600;
         color: #334155 !important;
-        margin-bottom: 8px;
-        line-height: 1.2;
+        margin-bottom: 4px;
+        line-height: 1.15;
     }
 
     /* Navigasi langsung nama saja tanpa lingkaran radio */
-    div[data-testid="stRadio"] > div[role="radiogroup"] {
+    .st-key-halaman_aktif {
+        margin-bottom: 4px !important;
+    }
+    .st-key-halaman_aktif div[role="radiogroup"] {
         display: flex !important;
         flex-direction: row !important;
         flex-wrap: wrap !important;
@@ -119,23 +122,23 @@ st.markdown("""
         gap: 24px !important;
         border-bottom: 1px solid #cbd5e1 !important;
         padding-bottom: 0px !important;
-        margin-bottom: 10px !important;
+        margin-bottom: 2px !important;
         background-color: transparent !important;
     }
-    div[data-testid="stRadio"] > div[role="radiogroup"] > label {
+    .st-key-halaman_aktif div[role="radiogroup"] > label {
         position: relative !important;
         background-color: transparent !important;
         border: none !important;
         border-bottom: 2.5px solid transparent !important;
         border-radius: 0px !important;
-        padding: 4px 2px 8px 2px !important;
+        padding: 2px 2px 6px 2px !important;
         margin: 0 !important;
         cursor: pointer !important;
     }
-    div[data-testid="stRadio"] > div[role="radiogroup"] > label > div:first-child,
-    div[data-testid="stRadio"] > div[role="radiogroup"] > label div[data-baseweb="radio"] > div:first-child,
-    div[data-testid="stRadio"] > div[role="radiogroup"] > label input[type="radio"],
-    div[data-testid="stRadio"] > div[role="radiogroup"] > label svg {
+    .st-key-halaman_aktif div[role="radiogroup"] > label > div:first-child,
+    .st-key-halaman_aktif div[role="radiogroup"] > label div[data-baseweb="radio"] > div:first-child,
+    .st-key-halaman_aktif div[role="radiogroup"] > label input[type="radio"],
+    .st-key-halaman_aktif div[role="radiogroup"] > label svg {
         display: none !important;
         visibility: hidden !important;
         width: 0 !important;
@@ -145,21 +148,31 @@ st.markdown("""
         margin: 0 !important;
         padding: 0 !important;
     }
-    div[data-testid="stRadio"] > div[role="radiogroup"] > label p {
+    .st-key-halaman_aktif div[role="radiogroup"] > label p {
         color: #1e293b !important;
         -webkit-text-fill-color: #1e293b !important;
         font-weight: 600 !important;
-        font-size: 0.92rem !important;
+        font-size: 0.90rem !important;
         margin: 0 !important;
         padding: 0 !important;
     }
-    div[data-testid="stRadio"] > div[role="radiogroup"] > label:has(input:checked) {
+    .st-key-halaman_aktif div[role="radiogroup"] > label:has(input:checked) {
         border-bottom: 2.5px solid #b91c1c !important;
     }
-    div[data-testid="stRadio"] > div[role="radiogroup"] > label:has(input:checked) p {
+    .st-key-halaman_aktif div[role="radiogroup"] > label:has(input:checked) p {
         color: #b91c1c !important;
         -webkit-text-fill-color: #b91c1c !important;
         font-weight: 700 !important;
+    }
+
+    /* Rapatkan jarak antar blok pada halaman Dashboard */
+    .dash-content [data-testid="stVerticalBlock"] {
+        gap: 0.35rem !important;
+    }
+    .dash-content iframe {
+        display: none !important;
+        height: 0px !important;
+        min-height: 0px !important;
     }
 
     .stMarkdown h1, .stMarkdown h2, .stMarkdown h3, .stMarkdown p,
@@ -181,10 +194,10 @@ st.markdown("""
     .sensor-card {
         background-color: #ffffff;
         border-radius: 10px;
-        padding: 9px 14px;
+        padding: 8px 14px;
         box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
         border: 1px solid #e2e8f0;
-        margin-bottom: 8px;
+        margin-bottom: 4px;
     }
     .card-header {
         display: flex;
@@ -193,13 +206,13 @@ st.markdown("""
         font-weight: 800;
         font-size: 0.84rem;
         color: #142638 !important;
-        margin-bottom: 2px;
+        margin-bottom: 1px;
     }
     .card-body {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        margin: 2px 0 4px 0;
+        margin: 1px 0 3px 0;
     }
     .card-value {
         font-size: 1.50rem;
@@ -215,7 +228,7 @@ st.markdown("""
         font-weight: 700;
         color: #334155 !important;
         border-top: 1px solid #f1f5f9;
-        padding-top: 4px;
+        padding-top: 3px;
     }
     .status-ok { color: #1e8449 !important; }
     .status-warn { color: #c0392b !important; }
@@ -225,19 +238,19 @@ st.markdown("""
         background-color: #229954;
         color: #ffffff !important;
         border-radius: 8px;
-        padding: 9px 14px;
+        padding: 8px 14px;
         text-align: center;
         box-shadow: 0 2px 6px rgba(34, 153, 84, 0.2);
-        margin: 4px 0 6px 0;
+        margin: 2px 0 4px 0;
     }
     .status-banner-bad {
         background-color: #c0392b;
         color: #ffffff !important;
         border-radius: 8px;
-        padding: 9px 14px;
+        padding: 8px 14px;
         text-align: center;
         box-shadow: 0 2px 6px rgba(192, 57, 43, 0.2);
-        margin: 4px 0 6px 0;
+        margin: 2px 0 4px 0;
     }
     .banner-main {
         font-size: 1.02rem;
@@ -245,7 +258,7 @@ st.markdown("""
         color: #ffffff !important;
         -webkit-text-fill-color: #ffffff !important;
         letter-spacing: 0.2px;
-        line-height: 1.2;
+        line-height: 1.18;
     }
     .banner-sub {
         font-size: 0.74rem;
@@ -253,14 +266,14 @@ st.markdown("""
         color: #ffffff !important;
         -webkit-text-fill-color: #ffffff !important;
         opacity: 0.95;
-        margin-top: 2px;
-        line-height: 1.2;
+        margin-top: 1px;
+        line-height: 1.18;
     }
     .rec-row {
         display: flex;
         align-items: center;
         gap: 8px;
-        margin-bottom: 8px;
+        margin-bottom: 4px;
     }
     .rec-arrow {
         font-size: 1.15rem;
@@ -278,7 +291,7 @@ st.markdown("""
         font-size: 0.74rem;
         font-weight: 700;
         letter-spacing: 0.1px;
-        line-height: 1.25;
+        line-height: 1.2;
     }
     .rec-box-bad {
         flex: 1;
@@ -290,7 +303,7 @@ st.markdown("""
         font-size: 0.74rem;
         font-weight: 700;
         letter-spacing: 0.1px;
-        line-height: 1.25;
+        line-height: 1.2;
     }
 
     /* Kartu Putih untuk Grafik */
@@ -312,7 +325,7 @@ st.markdown("""
     }
     .compact-footer {
         text-align: center;
-        margin-top: 8px;
+        margin-top: 6px;
         padding-top: 4px;
         border-top: 1px solid #cbd5e1;
         font-size: 0.70rem;
@@ -671,7 +684,7 @@ try:
     """, height=0)
 
     if halaman == "Dashboard":
-        # Kunci scroll hanya saat berada di halaman Dashboard
+        # Kunci scroll hanya saat berada di halaman Dashboard & naikkan posisi konten
         st.markdown("""
         <style>
             html, body, #root, .stApp,
@@ -684,6 +697,9 @@ try:
                 min-height: 100vh !important;
                 overflow: hidden !important;
             }
+            [data-testid="stMainBlockContainer"] {
+                padding-top: 0.35rem !important;
+            }
         </style>
         """, unsafe_allow_html=True)
 
@@ -691,8 +707,11 @@ try:
 
         @st.fragment(run_every=interval_dash)
         def render_tab_dashboard():
+            st.markdown('<div class="dash-content">', unsafe_allow_html=True)
+
             df_live, _ = ambil_data_thingspeak(CHANNEL_ID, READ_API_KEY, jumlah_tarik)
             if df_live.empty:
+                st.markdown('</div>', unsafe_allow_html=True)
                 return
             terbaru_live = df_live.iloc[-1]
 
@@ -784,6 +803,8 @@ try:
                     }
                 </script>
                 """, height=0)
+
+            st.markdown('</div>', unsafe_allow_html=True)
 
         render_tab_dashboard()
 
