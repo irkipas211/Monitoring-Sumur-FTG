@@ -39,7 +39,7 @@ st.set_page_config(
 )
 
 # ==========================================
-# 2. CUSTOM CSS: MODE TERANG & KUNCI SCROLL KHUSUS DASHBOARD
+# 2. CUSTOM CSS: MODE TERANG & MENU GAYA TAB RAPI
 # ==========================================
 st.markdown("""
 <style>
@@ -71,18 +71,6 @@ st.markdown("""
         min-height: 100vh !important;
     }
 
-    /* Hanya saat #dash-lock-active ada (halaman Dashboard aktif): kunci 1 layar tanpa scroll */
-    .stApp:has(#dash-lock-active),
-    .stApp:has(#dash-lock-active) [data-testid="stAppViewContainer"],
-    .stApp:has(#dash-lock-active) [data-testid="stMain"],
-    .stApp:has(#dash-lock-active) [data-testid="stMainBlockContainer"],
-    .stApp:has(#dash-lock-active) section.main {
-        height: 100vh !important;
-        max-height: 100vh !important;
-        min-height: 100vh !important;
-        overflow: hidden !important;
-    }
-
     [data-testid="stHeader"] {
         height: 1.5rem !important;
         min-height: 1.5rem !important;
@@ -101,13 +89,13 @@ st.markdown("""
     .block-container {
         padding-top: 1.6rem !important;
         padding-bottom: 1rem !important;
-        padding-left: 0.9rem !important;
-        padding-right: 0.9rem !important;
+        padding-left: 0.95rem !important;
+        padding-right: 0.95rem !important;
         max-width: 100% !important;
     }
 
     .main-title {
-        font-size: 1.38rem;
+        font-size: 1.42rem;
         font-weight: 800;
         color: #142638 !important;
         letter-spacing: -0.4px;
@@ -115,27 +103,30 @@ st.markdown("""
         line-height: 1.15;
     }
     .sub-title {
-        font-size: 0.72rem;
+        font-size: 0.74rem;
         font-weight: 600;
         color: #334155 !important;
-        margin-bottom: 6px;
+        margin-bottom: 8px;
         line-height: 1.2;
     }
 
-    /* Navigasi horizontal bergaya tab */
+    /* Tampilan navigasi seperti tab sebelumnya (garis bawah rapi & warna aktif merah marun) */
     div[data-testid="stRadio"] > div[role="radiogroup"] {
         display: flex !important;
         flex-direction: row !important;
         flex-wrap: wrap !important;
-        gap: 18px !important;
+        gap: 24px !important;
         border-bottom: 1px solid #cbd5e1 !important;
-        padding-bottom: 4px !important;
-        margin-bottom: 8px !important;
+        padding-bottom: 0px !important;
+        margin-bottom: 10px !important;
+        background-color: transparent !important;
     }
     div[data-testid="stRadio"] > div[role="radiogroup"] > label {
         background-color: transparent !important;
         border: none !important;
-        padding: 0 2px !important;
+        border-bottom: 2px solid transparent !important;
+        border-radius: 0px !important;
+        padding: 0 4px 8px 4px !important;
         margin: 0 !important;
         cursor: pointer !important;
     }
@@ -146,13 +137,13 @@ st.markdown("""
         color: #1e293b !important;
         -webkit-text-fill-color: #1e293b !important;
         font-weight: 600 !important;
-        font-size: 0.86rem !important;
+        font-size: 0.92rem !important;
+        margin: 0 !important;
     }
-    div[data-testid="stRadio"] > div[role="radiogroup"] > label[data-checked="true"] {
-        border-bottom: 2px solid #b91c1c !important;
-        padding-bottom: 4px !important;
+    div[data-testid="stRadio"] > div[role="radiogroup"] > label:has(input:checked) {
+        border-bottom: 2.5px solid #b91c1c !important;
     }
-    div[data-testid="stRadio"] > div[role="radiogroup"] > label[data-checked="true"] p {
+    div[data-testid="stRadio"] > div[role="radiogroup"] > label:has(input:checked) p {
         color: #b91c1c !important;
         -webkit-text-fill-color: #b91c1c !important;
         font-weight: 700 !important;
@@ -627,12 +618,26 @@ try:
     )
 
     if halaman == "Dashboard":
+        # Kunci scroll hanya saat berada di halaman Dashboard
+        st.markdown("""
+        <style>
+            html, body, #root, .stApp,
+            [data-testid="stAppViewContainer"],
+            [data-testid="stMain"],
+            [data-testid="stMainBlockContainer"],
+            section.main {
+                height: 100vh !important;
+                max-height: 100vh !important;
+                min-height: 100vh !important;
+                overflow: hidden !important;
+            }
+        </style>
+        """, unsafe_allow_html=True)
+
         interval_dash = "20s" if st.session_state.auto_refresh else None
 
         @st.fragment(run_every=interval_dash)
         def render_tab_dashboard():
-            st.markdown('<div id="dash-lock-active"></div>', unsafe_allow_html=True)
-
             df_live, _ = ambil_data_thingspeak(CHANNEL_ID, READ_API_KEY, jumlah_tarik)
             if df_live.empty:
                 return
