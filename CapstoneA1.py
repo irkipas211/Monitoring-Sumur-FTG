@@ -111,7 +111,7 @@ st.markdown("""
     }
 
     /* Navigasi langsung nama saja tanpa lingkaran radio */
-    .st-key-halaman_aktif div[role="radiogroup"] {
+    div[data-testid="stRadio"] > div[role="radiogroup"] {
         display: flex !important;
         flex-direction: row !important;
         flex-wrap: wrap !important;
@@ -122,7 +122,7 @@ st.markdown("""
         margin-bottom: 10px !important;
         background-color: transparent !important;
     }
-    .st-key-halaman_aktif div[role="radiogroup"] > label {
+    div[data-testid="stRadio"] > div[role="radiogroup"] > label {
         position: relative !important;
         background-color: transparent !important;
         border: none !important;
@@ -132,23 +132,20 @@ st.markdown("""
         margin: 0 !important;
         cursor: pointer !important;
     }
-    /* Sembunyikan lingkaran / input radio khusus menu halaman */
-    .st-key-halaman_aktif div[role="radiogroup"] > label > div:first-child,
-    .st-key-halaman_aktif div[role="radiogroup"] > label input[type="radio"],
-    .st-key-halaman_aktif div[role="radiogroup"] > label svg {
+    div[data-testid="stRadio"] > div[role="radiogroup"] > label > div:first-child,
+    div[data-testid="stRadio"] > div[role="radiogroup"] > label div[data-baseweb="radio"] > div:first-child,
+    div[data-testid="stRadio"] > div[role="radiogroup"] > label input[type="radio"],
+    div[data-testid="stRadio"] > div[role="radiogroup"] > label svg {
         display: none !important;
         visibility: hidden !important;
         width: 0 !important;
+        min-width: 0 !important;
         height: 0 !important;
         opacity: 0 !important;
-        position: absolute !important;
-        pointer-events: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
     }
-    .st-key-halaman_aktif div[role="radiogroup"] > label [data-testid="stMarkdownContainer"] {
-        margin-left: 0 !important;
-        padding-left: 0 !important;
-    }
-    .st-key-halaman_aktif div[role="radiogroup"] > label p {
+    div[data-testid="stRadio"] > div[role="radiogroup"] > label p {
         color: #1e293b !important;
         -webkit-text-fill-color: #1e293b !important;
         font-weight: 600 !important;
@@ -156,10 +153,10 @@ st.markdown("""
         margin: 0 !important;
         padding: 0 !important;
     }
-    .st-key-halaman_aktif div[role="radiogroup"] > label:has(input:checked) {
+    div[data-testid="stRadio"] > div[role="radiogroup"] > label:has(input:checked) {
         border-bottom: 2.5px solid #b91c1c !important;
     }
-    .st-key-halaman_aktif div[role="radiogroup"] > label:has(input:checked) p {
+    div[data-testid="stRadio"] > div[role="radiogroup"] > label:has(input:checked) p {
         color: #b91c1c !important;
         -webkit-text-fill-color: #b91c1c !important;
         font-weight: 700 !important;
@@ -632,6 +629,46 @@ try:
         horizontal=True,
         label_visibility="collapsed"
     )
+
+    components.html("""
+    <script>
+    (function() {
+        const doc = window.parent.document;
+        function bersihkanRadioNavigasi() {
+            const groups = doc.querySelectorAll('div[data-testid="stRadio"] div[role="radiogroup"]');
+            groups.forEach((group) => {
+                const labels = group.querySelectorAll('label');
+                const isNav = Array.from(labels).some(lbl =>
+                    ["Dashboard", "Detail Parameter", "Log Data", "Pengaturan"].includes(lbl.innerText.trim())
+                );
+                if (!isNav) return;
+
+                labels.forEach((lbl) => {
+                    const children = Array.from(lbl.children);
+                    children.forEach((ch) => {
+                        const txt = (ch.innerText || "").trim();
+                        const hasInput = ch.querySelector && ch.querySelector('input[type="radio"]');
+                        if (hasInput || (!txt && ch.tagName !== "P")) {
+                            ch.style.setProperty("display", "none", "important");
+                            ch.style.setProperty("width", "0px", "important");
+                            ch.style.setProperty("height", "0px", "important");
+                            ch.style.setProperty("margin", "0px", "important");
+                            ch.style.setProperty("padding", "0px", "important");
+                        }
+                    });
+                    const inp = lbl.querySelector('input[type="radio"]');
+                    if (inp) {
+                        inp.style.setProperty("display", "none", "important");
+                    }
+                });
+            });
+        }
+        bersihkanRadioNavigasi();
+        const observer = new MutationObserver(bersihkanRadioNavigasi);
+        observer.observe(doc.body, { childList: true, subtree: true });
+    })();
+    </script>
+    """, height=0)
 
     if halaman == "Dashboard":
         # Kunci scroll hanya saat berada di halaman Dashboard
