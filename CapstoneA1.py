@@ -1,7 +1,6 @@
 import streamlit as st
 import streamlit.components.v1 as components
 import pandas as pd
-import numpy as np
 import requests
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
@@ -70,7 +69,6 @@ st.markdown("""
         font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     }
 
-    /* Default: scroll aktif normal untuk Detail Parameter, Log Data, dan Pengaturan */
     html, body, #root, .stApp,
     [data-testid="stAppViewContainer"],
     [data-testid="stMain"],
@@ -122,7 +120,6 @@ st.markdown("""
         line-height: 1.15;
     }
 
-    /* Navigasi langsung nama saja tanpa lingkaran radio */
     .st-key-halaman_aktif {
         margin-bottom: 4px !important;
     }
@@ -177,7 +174,6 @@ st.markdown("""
         font-weight: 700 !important;
     }
 
-    /* Rapatkan jarak antar blok pada halaman Dashboard */
     .dash-content [data-testid="stVerticalBlock"] {
         gap: 0.30rem !important;
     }
@@ -202,7 +198,7 @@ st.markdown("""
         -webkit-text-fill-color: #142638 !important;
     }
 
-    /* Pita Mini Status Temperatur & Baterai (Ringkas, Jelas, Tidak Memakan Ruang) */
+    /* Pita Mini Status Temperatur & Baterai */
     .mini-telemetry-row {
         display: grid;
         grid-template-columns: 1fr 1fr;
@@ -384,7 +380,6 @@ st.markdown("""
         line-height: 1.18;
     }
 
-    /* Kartu Putih untuk Grafik */
     div[data-testid="stVerticalBlockBorderWrapper"] {
         background-color: #ffffff !important;
         border-radius: 10px !important;
@@ -420,33 +415,4 @@ st.markdown("""
 if "tampilkan_semua" not in st.session_state:
     st.session_state.tampilkan_semua = False
 if "jumlah_tampil" not in st.session_state:
-    st.session_state.jumlah_tampil = 100
-if "auto_refresh" not in st.session_state:
-    st.session_state.auto_refresh = True
-if "halaman_aktif" not in st.session_state:
-    st.session_state.halaman_aktif = "Dashboard"
-
-def aktifkan_semua_data():
-    st.session_state.tampilkan_semua = True
-    st.session_state.radio_mode_data = "Tampilkan Seluruh Data Log (Maks. 8000)"
-    st.cache_data.clear()
-
-def ubah_mode
-def aktifkan_semua_data():
-    st.session_state.tampilkan_semua = True
-    st.session_state.radio_mode_data = "Tampilkan Seluruh Data Log (Maks. 8000)"
-    st.cache_data.clear()
-
-def ubah_mode_dari_radio():
-    pilihan = st.session_state.radio_mode_data
-    st.session_state.tampilkan_semua = (pilihan == "Tampilkan Seluruh Data Log (Maks. 8000)")
-    st.cache_data.clear()
-
-def ubah_mode_dari_sidebar():
-    st.session_state.tampilkan_semua = st.session_state.sb_semua
-    st.session_state.radio_mode_data = (
-        "Tampilkan Seluruh Data Log (Maks. 8000)"
-        if st.session_state.tampilkan_semua
-        else "Batasi Jumlah Data Terbaru (Slider)"
-    )
-    st.cache_data.clear()
+    st.session_state.jumlah_tampil =
