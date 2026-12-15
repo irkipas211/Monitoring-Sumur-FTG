@@ -29,6 +29,7 @@ NAMA_HARI_DICT = {
     4: "Jumat", 5: "Sabtu", 6: "Minggu"
 }
 OPSI_NAMA_HARI = ["Semua Hari", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
+DAFTAR_HALAMAN = ["Dashboard", "Detail Parameter", "Log Data", "Pengaturan"]
 
 st.set_page_config(
     page_title="Sistem Pemantauan Kualitas Air Sumur FTG Unpad",
@@ -57,7 +58,7 @@ st.markdown("""
         font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     }
 
-    /* Default: scroll normal untuk Detail Parameter, Log Data, dan Pengaturan */
+    /* Default: scroll aktif normal untuk Detail Parameter, Log Data, dan Pengaturan */
     html, body, #root, .stApp,
     [data-testid="stAppViewContainer"],
     [data-testid="stMain"],
@@ -70,7 +71,7 @@ st.markdown("""
         min-height: 100vh !important;
     }
 
-    /* Hanya saat #dash-lock-active ada (di tab Dashboard): kunci 1 layar tanpa scroll */
+    /* Hanya saat #dash-lock-active ada (halaman Dashboard aktif): kunci 1 layar tanpa scroll */
     .stApp:has(#dash-lock-active),
     .stApp:has(#dash-lock-active) [data-testid="stAppViewContainer"],
     .stApp:has(#dash-lock-active) [data-testid="stMain"],
@@ -121,37 +122,40 @@ st.markdown("""
         line-height: 1.2;
     }
 
-    /* Tab */
-    [role="tablist"] {
-        gap: 16px !important;
+    /* Navigasi horizontal bergaya tab */
+    div[data-testid="stRadio"] > div[role="radiogroup"] {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: wrap !important;
+        gap: 18px !important;
         border-bottom: 1px solid #cbd5e1 !important;
+        padding-bottom: 4px !important;
         margin-bottom: 8px !important;
-        background-color: transparent !important;
     }
-    [role="tab"] {
-        height: 28px !important;
+    div[data-testid="stRadio"] > div[role="radiogroup"] > label {
         background-color: transparent !important;
         border: none !important;
-        padding: 0 2px 4px 2px !important;
-        color: #1e293b !important;
-        opacity: 1 !important;
+        padding: 0 2px !important;
+        margin: 0 !important;
+        cursor: pointer !important;
     }
-    [role="tab"] p,
-    [role="tab"] span {
+    div[data-testid="stRadio"] > div[role="radiogroup"] > label > div:first-child {
+        display: none !important;
+    }
+    div[data-testid="stRadio"] > div[role="radiogroup"] > label p {
         color: #1e293b !important;
         -webkit-text-fill-color: #1e293b !important;
         font-weight: 600 !important;
-        font-size: 0.84rem !important;
-        opacity: 1 !important;
+        font-size: 0.86rem !important;
     }
-    [role="tab"][aria-selected="true"] p,
-    [role="tab"][aria-selected="true"] span {
+    div[data-testid="stRadio"] > div[role="radiogroup"] > label[data-checked="true"] {
+        border-bottom: 2px solid #b91c1c !important;
+        padding-bottom: 4px !important;
+    }
+    div[data-testid="stRadio"] > div[role="radiogroup"] > label[data-checked="true"] p {
         color: #b91c1c !important;
         -webkit-text-fill-color: #b91c1c !important;
         font-weight: 700 !important;
-    }
-    [data-baseweb="tab-highlight"] {
-        background-color: #b91c1c !important;
     }
 
     .stMarkdown h1, .stMarkdown h2, .stMarkdown h3, .stMarkdown p,
@@ -324,6 +328,8 @@ if "jumlah_tampil" not in st.session_state:
     st.session_state.jumlah_tampil = 100
 if "auto_refresh" not in st.session_state:
     st.session_state.auto_refresh = True
+if "halaman_aktif" not in st.session_state:
+    st.session_state.halaman_aktif = "Dashboard"
 
 def aktifkan_semua_data():
     st.session_state.tampilkan_semua = True
@@ -612,113 +618,118 @@ try:
         unsafe_allow_html=True
     )
 
-    tab_dash, tab_detail, tab_log, tab_menu = st.tabs(["Dashboard", "Detail Parameter", "Log Data", "Pengaturan"])
+    halaman = st.radio(
+        "Navigasi Halaman",
+        options=DAFTAR_HALAMAN,
+        key="halaman_aktif",
+        horizontal=True,
+        label_visibility="collapsed"
+    )
 
-    interval_dash = "20s" if st.session_state.auto_refresh else None
+    if halaman == "Dashboard":
+        interval_dash = "20s" if st.session_state.auto_refresh else None
 
-    @st.fragment(run_every=interval_dash)
-    def render_tab_dashboard():
-        # Penanda CSS agar hanya tab Dashboard yang terkunci tanpa scroll
-        st.markdown('<div id="dash-lock-active"></div>', unsafe_allow_html=True)
+        @st.fragment(run_every=interval_dash)
+        def render_tab_dashboard():
+            st.markdown('<div id="dash-lock-active"></div>', unsafe_allow_html=True)
 
-        df_live, _ = ambil_data_thingspeak(CHANNEL_ID, READ_API_KEY, jumlah_tarik)
-        if df_live.empty:
-            return
-        terbaru_live = df_live.iloc[-1]
+            df_live, _ = ambil_data_thingspeak(CHANNEL_ID, READ_API_KEY, jumlah_tarik)
+            if df_live.empty:
+                return
+            terbaru_live = df_live.iloc[-1]
 
-        col1, col2, col3 = st.columns(3)
+            col1, col2, col3 = st.columns(3)
 
-        ikon_ec = '<svg width="16" height="16" viewBox="0 0 24 24" fill="#2980b9"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>'
-        ikon_tds = '<svg width="16" height="16" viewBox="0 0 24 24" fill="#27ae60"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>'
-        ikon_turb = '<svg width="16" height="16" viewBox="0 0 24 24" fill="#7d3c98"><circle cx="12" cy="12" r="7"/><circle cx="6" cy="17" r="2"/><circle cx="18" cy="7" r="1.5"/></svg>'
+            ikon_ec = '<svg width="16" height="16" viewBox="0 0 24 24" fill="#2980b9"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>'
+            ikon_tds = '<svg width="16" height="16" viewBox="0 0 24 24" fill="#27ae60"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>'
+            ikon_turb = '<svg width="16" height="16" viewBox="0 0 24 24" fill="#7d3c98"><circle cx="12" cy="12" r="7"/><circle cx="6" cy="17" r="2"/><circle cx="18" cy="7" r="1.5"/></svg>'
 
-        with col1:
-            render_kartu_sensor(
-                judul="DAYA HANTAR LISTRIK (EC)",
-                ikon_svg=ikon_ec,
-                nilai_str=f"{terbaru_live['EC']:.0f} µS/cm",
-                nilai_angka=terbaru_live["EC"],
-                maks_skala=1200,
-                batas_aman=BATAS_EC,
-                teks_batas=f"BATAS PERMENKES: {BATAS_EC} µS/cm",
-                warna_utama="#2980b9",
-                warna_track="#d6eaf8"
-            )
+            with col1:
+                render_kartu_sensor(
+                    judul="DAYA HANTAR LISTRIK (EC)",
+                    ikon_svg=ikon_ec,
+                    nilai_str=f"{terbaru_live['EC']:.0f} µS/cm",
+                    nilai_angka=terbaru_live["EC"],
+                    maks_skala=1200,
+                    batas_aman=BATAS_EC,
+                    teks_batas=f"BATAS PERMENKES: {BATAS_EC} µS/cm",
+                    warna_utama="#2980b9",
+                    warna_track="#d6eaf8"
+                )
 
-        with col2:
-            render_kartu_sensor(
-                judul="TOTAL PADATAN TERLARUT (TDS)",
-                ikon_svg=ikon_tds,
-                nilai_str=f"{terbaru_live['TDS']:.0f} ppm",
-                nilai_angka=terbaru_live["TDS"],
-                maks_skala=600,
-                batas_aman=BATAS_TDS,
-                teks_batas=f"BATAS PERMENKES: {BATAS_TDS} ppm",
-                warna_utama="#27ae60",
-                warna_track="#d4efdf"
-            )
+            with col2:
+                render_kartu_sensor(
+                    judul="TOTAL PADATAN TERLARUT (TDS)",
+                    ikon_svg=ikon_tds,
+                    nilai_str=f"{terbaru_live['TDS']:.0f} ppm",
+                    nilai_angka=terbaru_live["TDS"],
+                    maks_skala=600,
+                    batas_aman=BATAS_TDS,
+                    teks_batas=f"BATAS PERMENKES: {BATAS_TDS} ppm",
+                    warna_utama="#27ae60",
+                    warna_track="#d4efdf"
+                )
 
-        with col3:
-            render_kartu_sensor(
-                judul="KEKERUHAN (TURBIDITY)",
-                ikon_svg=ikon_turb,
-                nilai_str=f"{terbaru_live['Turbidity']:.1f} NTU",
-                nilai_angka=terbaru_live["Turbidity"],
-                maks_skala=6,
-                batas_aman=BATAS_TURBIDITY,
-                teks_batas=f"BATAS PERMENKES: {BATAS_TURBIDITY} NTU",
-                warna_utama="#7d3c98",
-                warna_track="#ebdef0"
-            )
+            with col3:
+                render_kartu_sensor(
+                    judul="KEKERUHAN (TURBIDITY)",
+                    ikon_svg=ikon_turb,
+                    nilai_str=f"{terbaru_live['Turbidity']:.1f} NTU",
+                    nilai_angka=terbaru_live["Turbidity"],
+                    maks_skala=6,
+                    batas_aman=BATAS_TURBIDITY,
+                    teks_batas=f"BATAS PERMENKES: {BATAS_TURBIDITY} NTU",
+                    warna_utama="#7d3c98",
+                    warna_track="#ebdef0"
+                )
 
-        semua_aman = (terbaru_live["EC"] <= BATAS_EC) and (terbaru_live["TDS"] <= BATAS_TDS) and (terbaru_live["Turbidity"] <= BATAS_TURBIDITY)
+            semua_aman = (terbaru_live["EC"] <= BATAS_EC) and (terbaru_live["TDS"] <= BATAS_TDS) and (terbaru_live["Turbidity"] <= BATAS_TURBIDITY)
 
-        if semua_aman:
-            st.markdown("""
-            <div class="status-banner-ok">
-                <div class="banner-main">STATUS KUALITAS AIR: BAIK (AMAN DIGUNAKAN)</div>
-                <div class="banner-sub">PARAMETER MEMENUHI SYARAT (Permenkes No. 2 Tahun 2023)</div>
-            </div>
-            <div class="rec-row">
-                <div class="rec-arrow">↳</div>
-                <div class="rec-box-ok">REKOMENDASI: AIR DAPAT DIGUNAKAN UNTUK KEPERLUAN DOMESTIK. PERTAHANKAN PEMANTAUAN RUTIN DAN PERAWATAN SUMUR.</div>
-            </div>
-            """, unsafe_allow_html=True)
+            if semua_aman:
+                st.markdown("""
+                <div class="status-banner-ok">
+                    <div class="banner-main">STATUS KUALITAS AIR: BAIK (AMAN DIGUNAKAN)</div>
+                    <div class="banner-sub">PARAMETER MEMENUHI SYARAT (Permenkes No. 2 Tahun 2023)</div>
+                </div>
+                <div class="rec-row">
+                    <div class="rec-arrow">↳</div>
+                    <div class="rec-box-ok">REKOMENDASI: AIR DAPAT DIGUNAKAN UNTUK KEPERLUAN DOMESTIK. PERTAHANKAN PEMANTAUAN RUTIN DAN PERAWATAN SUMUR.</div>
+                </div>
+                """, unsafe_allow_html=True)
 
-            components.html("""
-            <script>
-                if (window.parent && window.parent.AndroidAlarmBridge) {
-                    window.parent.AndroidAlarmBridge.resetWaterAlert();
-                }
-            </script>
-            """, height=0)
-        else:
-            st.markdown(f"""
-            <div class="status-banner-bad">
-                <div class="banner-main">STATUS KUALITAS AIR: TIDAK MEMENUHI SYARAT (WASPADA)</div>
-                <div class="banner-sub">{terbaru_live['Status_Teks']} (Permenkes No. 2 Tahun 2023)</div>
-            </div>
-            <div class="rec-row">
-                <div class="rec-arrow" style="color:#c0392b !important;">↳</div>
-                <div class="rec-box-bad">REKOMENDASI: LAKUKAN PENYARINGAN / FILTRASI SEBELUM DIGUNAKAN UNTUK KEPERLUAN DOMESTIK DAN PERIKSA KONDISI SUMUR.</div>
-            </div>
-            """, unsafe_allow_html=True)
+                components.html("""
+                <script>
+                    if (window.parent && window.parent.AndroidAlarmBridge) {
+                        window.parent.AndroidAlarmBridge.resetWaterAlert();
+                    }
+                </script>
+                """, height=0)
+            else:
+                st.markdown(f"""
+                <div class="status-banner-bad">
+                    <div class="banner-main">STATUS KUALITAS AIR: TIDAK MEMENUHI SYARAT (WASPADA)</div>
+                    <div class="banner-sub">{terbaru_live['Status_Teks']} (Permenkes No. 2 Tahun 2023)</div>
+                </div>
+                <div class="rec-row">
+                    <div class="rec-arrow" style="color:#c0392b !important;">↳</div>
+                    <div class="rec-box-bad">REKOMENDASI: LAKUKAN PENYARINGAN / FILTRASI SEBELUM DIGUNAKAN UNTUK KEPERLUAN DOMESTIK DAN PERIKSA KONDISI SUMUR.</div>
+                </div>
+                """, unsafe_allow_html=True)
 
-            components.html("""
-            <script>
-                if (window.parent && window.parent.AndroidAlarmBridge) {
-                    window.parent.AndroidAlarmBridge.triggerWaterAlert(
-                        "PERINGATAN KUALITAS AIR!",
-                        "Parameter air sumur FTG melewati batas aman Permenkes!"
-                    );
-                }
-            </script>
-            """, height=0)
+                components.html("""
+                <script>
+                    if (window.parent && window.parent.AndroidAlarmBridge) {
+                        window.parent.AndroidAlarmBridge.triggerWaterAlert(
+                            "PERINGATAN KUALITAS AIR!",
+                            "Parameter air sumur FTG melewati batas aman Permenkes!"
+                        );
+                    }
+                </script>
+                """, height=0)
 
-    with tab_dash:
         render_tab_dashboard()
 
-    with tab_detail:
+    elif halaman == "Detail Parameter":
         st.subheader(f"Ringkasan Statistik Pengukuran ({len(df):,} Data)")
         stat_df = pd.DataFrame({
             "Parameter": ["Daya Hantar Listrik (EC)", "Total Padatan Terlarut (TDS)", "Kekeruhan (Turbidity)"],
@@ -731,7 +742,7 @@ try:
         })
         st.dataframe(stat_df, use_container_width=True, hide_index=True)
 
-    with tab_log:
+    elif halaman == "Log Data":
         st.subheader("Riwayat & Grafik Data Bank ThingSpeak (WIB)")
         waktu_awal_all = df["Waktu_WIB"].iloc[0]
         waktu_akhir_all = df["Waktu_WIB"].iloc[-1]
@@ -826,7 +837,7 @@ try:
         else:
             wadah_filter.empty()
 
-        # Bagian Grafik Data Log (mengikuti data yang sedang difilter / dimuat)
+        # Bagian Grafik Data Log
         st.markdown("### Grafik Tren Data Log")
         render_grafik_tren(df_filtered, tinggi_chart=260)
 
@@ -878,7 +889,7 @@ try:
             }
         )
 
-    with tab_menu:
+    elif halaman == "Pengaturan":
         st.subheader("Kontrol Pembaruan & Jumlah Data Historis")
         st.info(f"Terhubung ke ThingSpeak Channel ID: **{CHANNEL_ID}** | Total rekaman historis di server: **{total_entri_channel:,} titik**.")
 
