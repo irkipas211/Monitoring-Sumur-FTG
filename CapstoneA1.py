@@ -52,366 +52,351 @@ st.set_page_config(
 # ==========================================
 # 2. CUSTOM CSS: MODE TERANG & POSISI NAIK KE ATAS
 # ==========================================
-st.markdown("""
-<style>
-    :root, html, body, .stApp {
-        color-scheme: light !important;
-        --primary-color: #229954 !important;
-        --background-color: #eef2f6 !important;
-        --secondary-background-color: #ffffff !important;
-        --text-color: #142638 !important;
-        --font: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif !important;
-    }
+st.markdown("""<style>
+:root, html, body, .stApp {
+    color-scheme: light !important;
+    --primary-color: #229954 !important;
+    --background-color: #eef2f6 !important;
+    --secondary-background-color: #ffffff !important;
+    --text-color: #142638 !important;
+    --font: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif !important;
+}
+.stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {
+    background-color: #eef2f6 !important;
+    color: #142638 !important;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+html, body, #root, .stApp,
+[data-testid="stAppViewContainer"],
+[data-testid="stMain"],
+[data-testid="stMainBlockContainer"],
+section.main,
+.main .block-container {
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    height: auto !important;
+    min-height: 100vh !important;
+}
+[data-testid="stHeader"] {
+    height: 0.4rem !important;
+    min-height: 0.4rem !important;
+    background-color: transparent !important;
+}
+[data-testid="stHeader"] *,
+[data-testid="stToolbar"] *,
+[data-testid="stDecoration"] {
+    color: #142638 !important;
+}
+[data-testid="stToolbar"] svg {
+    fill: #142638 !important;
+    color: #142638 !important;
+}
+.block-container {
+    padding-top: 0.45rem !important;
+    padding-bottom: 0.6rem !important;
+    padding-left: 0.75rem !important;
+    padding-right: 0.75rem !important;
+    max-width: 100% !important;
+}
+.main-title {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #142638 !important;
+    letter-spacing: -0.3px;
+    margin-bottom: 1px;
+    line-height: 1.15;
+}
+.sub-title {
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: #334155 !important;
+    margin-bottom: 4px;
+    line-height: 1.18;
+}
+.st-key-halaman_aktif {
+    margin-bottom: 4px !important;
+}
+.st-key-halaman_aktif div[role="radiogroup"] {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 14px !important;
+    border-bottom: 1px solid #cbd5e1 !important;
+    padding-bottom: 0px !important;
+    margin-bottom: 2px !important;
+    background-color: transparent !important;
+}
+.st-key-halaman_aktif div[role="radiogroup"] > label {
+    position: relative !important;
+    background-color: transparent !important;
+    border: none !important;
+    border-bottom: 2.5px solid transparent !important;
+    border-radius: 0px !important;
+    padding: 2px 2px 5px 2px !important;
+    margin: 0 !important;
+    cursor: pointer !important;
+}
+.st-key-halaman_aktif div[role="radiogroup"] > label > div:first-child,
+.st-key-halaman_aktif div[role="radiogroup"] > label div[data-baseweb="radio"] > div:first-child,
+.st-key-halaman_aktif div[role="radiogroup"] > label input[type="radio"],
+.st-key-halaman_aktif div[role="radiogroup"] > label svg {
+    display: none !important;
+    visibility: hidden !important;
+    width: 0 !important;
+    min-width: 0 !important;
+    height: 0 !important;
+    opacity: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+.st-key-halaman_aktif div[role="radiogroup"] > label p {
+    color: #1e293b !important;
+    -webkit-text-fill-color: #1e293b !important;
+    font-weight: 600 !important;
+    font-size: 0.82rem !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+.st-key-halaman_aktif div[role="radiogroup"] > label:has(input:checked) {
+    border-bottom: 2.5px solid #b91c1c !important;
+}
+.st-key-halaman_aktif div[role="radiogroup"] > label:has(input:checked) p {
+    color: #b91c1c !important;
+    -webkit-text-fill-color: #b91c1c !important;
+    font-weight: 700 !important;
+}
+.dash-content [data-testid="stVerticalBlock"] {
+    gap: 0.28rem !important;
+}
+.dash-content iframe {
+    display: none !important;
+    height: 0px !important;
+    min-height: 0px !important;
+}
+.stMarkdown h1, .stMarkdown h2, .stMarkdown h3, .stMarkdown p,
+[data-testid="stAlert"] p, [data-testid="stWidgetLabel"] p {
+    color: #142638 !important;
+}
+.stDownloadButton button, .stButton button {
+    background-color: #ffffff !important;
+    color: #142638 !important;
+    border: 1px solid #cbd5e1 !important;
+    font-weight: 700 !important;
+}
+.stDownloadButton button p, .stButton button p {
+    color: #142638 !important;
+    -webkit-text-fill-color: #142638 !important;
+}
 
-    .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {
-        background-color: #eef2f6 !important;
-        color: #142638 !important;
-        font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    }
+/* Pita Mini Status Temperatur & Baterai */
+.mini-telemetry-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 3px;
+}
+.mini-pill {
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 5px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+}
+.mini-pill-left {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+.mini-pill-title {
+    font-size: 0.66rem;
+    font-weight: 800;
+    color: #334155 !important;
+    line-height: 1.1;
+}
+.mini-pill-right {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+.mini-pill-val {
+    font-size: 0.86rem;
+    font-weight: 800;
+    color: #142638 !important;
+}
+.mini-badge-ok {
+    background-color: #dcfce7;
+    color: #166534 !important;
+    border: 1px solid #bbf7d0;
+    font-size: 0.56rem;
+    font-weight: 800;
+    padding: 1px 5px;
+    border-radius: 999px;
+}
+.mini-badge-warn {
+    background-color: #fef3c7;
+    color: #92400e !important;
+    border: 1px solid #fde68a;
+    font-size: 0.56rem;
+    font-weight: 800;
+    padding: 1px 5px;
+    border-radius: 999px;
+}
+.mini-badge-bad {
+    background-color: #fee2e2;
+    color: #991b1b !important;
+    border: 1px solid #fecaca;
+    font-size: 0.56rem;
+    font-weight: 800;
+    padding: 1px 5px;
+    border-radius: 999px;
+}
 
-    /* Default: scroll aktif normal untuk Detail Parameter, Log Data, dan Pengaturan */
-    html, body, #root, .stApp,
-    [data-testid="stAppViewContainer"],
-    [data-testid="stMain"],
-    [data-testid="stMainBlockContainer"],
-    section.main,
-    .main .block-container {
-        overflow-x: hidden !important;
-        overflow-y: auto !important;
-        height: auto !important;
-        min-height: 100vh !important;
-    }
+/* Kartu Parameter (Ukuran Ringkas Potret HP) */
+.sensor-card {
+    background-color: #ffffff;
+    border-radius: 10px;
+    padding: 6px 12px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    border: 1px solid #e2e8f0;
+    margin-bottom: 3px;
+}
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 800;
+    font-size: 0.78rem;
+    color: #142638 !important;
+    margin-bottom: 1px;
+}
+.card-body {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 1px 0 2px 0;
+}
+.card-value {
+    font-size: 1.32rem;
+    font-weight: 800;
+    color: #142638 !important;
+    letter-spacing: -0.3px;
+    padding-right: 2px;
+}
+.card-footer {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.64rem;
+    font-weight: 700;
+    color: #334155 !important;
+    border-top: 1px solid #f1f5f9;
+    padding-top: 3px;
+}
+.status-ok { color: #1e8449 !important; }
+.status-warn { color: #c0392b !important; }
 
-    [data-testid="stHeader"] {
-        height: 0.4rem !important;
-        min-height: 0.4rem !important;
-        background-color: transparent !important;
-    }
-    [data-testid="stHeader"] *,
-    [data-testid="stToolbar"] *,
-    [data-testid="stDecoration"] {
-        color: #142638 !important;
-    }
-    [data-testid="stToolbar"] svg {
-        fill: #142638 !important;
-        color: #142638 !important;
-    }
-
-    .block-container {
-        padding-top: 0.45rem !important;
-        padding-bottom: 0.6rem !important;
-        padding-left: 0.75rem !important;
-        padding-right: 0.75rem !important;
-        max-width: 100% !important;
-    }
-
-    .main-title {
-        font-size: 1.25rem;
-        font-weight: 800;
-        color: #142638 !important;
-        letter-spacing: -0.3px;
-        margin-bottom: 1px;
-        line-height: 1.15;
-    }
-    .sub-title {
-        font-size: 0.68rem;
-        font-weight: 600;
-        color: #334155 !important;
-        margin-bottom: 4px;
-        line-height: 1.18;
-    }
-
-    /* Navigasi langsung nama saja tanpa lingkaran radio */
-    .st-key-halaman_aktif {
-        margin-bottom: 4px !important;
-    }
-    .st-key-halaman_aktif div[role="radiogroup"] {
-        display: flex !important;
-        flex-direction: row !important;
-        flex-wrap: wrap !important;
-        align-items: center !important;
-        gap: 16px !important;
-        border-bottom: 1px solid #cbd5e1 !important;
-        padding-bottom: 0px !important;
-        margin-bottom: 2px !important;
-        background-color: transparent !important;
-    }
-    .st-key-halaman_aktif div[role="radiogroup"] > label {
-        position: relative !important;
-        background-color: transparent !important;
-        border: none !important;
-        border-bottom: 2.5px solid transparent !important;
-        border-radius: 0px !important;
-        padding: 2px 2px 5px 2px !important;
-        margin: 0 !important;
-        cursor: pointer !important;
-    }
-    .st-key-halaman_aktif div[role="radiogroup"] > label > div:first-child,
-    .st-key-halaman_aktif div[role="radiogroup"] > label div[data-baseweb="radio"] > div:first-child,
-    .st-key-halaman_aktif div[role="radiogroup"] > label input[type="radio"],
-    .st-key-halaman_aktif div[role="radiogroup"] > label svg {
-        display: none !important;
-        visibility: hidden !important;
-        width: 0 !important;
-        min-width: 0 !important;
-        height: 0 !important;
-        opacity: 0 !important;
-        margin: 0 !important;
-        padding: 0 !important;
-    }
-    .st-key-halaman_aktif div[role="radiogroup"] > label p {
-        color: #1e293b !important;
-        -webkit-text-fill-color: #1e293b !important;
-        font-weight: 600 !important;
-        font-size: 0.84rem !important;
-        margin: 0 !important;
-        padding: 0 !important;
-    }
-    .st-key-halaman_aktif div[role="radiogroup"] > label:has(input:checked) {
-        border-bottom: 2.5px solid #b91c1c !important;
-    }
-    .st-key-halaman_aktif div[role="radiogroup"] > label:has(input:checked) p {
-        color: #b91c1c !important;
-        -webkit-text-fill-color: #b91c1c !important;
-        font-weight: 700 !important;
-    }
-
-    /* Rapatkan jarak antar blok pada halaman Dashboard */
-    .dash-content [data-testid="stVerticalBlock"] {
-        gap: 0.28rem !important;
-    }
-    .dash-content iframe {
-        display: none !important;
-        height: 0px !important;
-        min-height: 0px !important;
-    }
-
-    .stMarkdown h1, .stMarkdown h2, .stMarkdown h3, .stMarkdown p,
-    [data-testid="stAlert"] p, [data-testid="stWidgetLabel"] p {
-        color: #142638 !important;
-    }
-    .stDownloadButton button, .stButton button {
-        background-color: #ffffff !important;
-        color: #142638 !important;
-        border: 1px solid #cbd5e1 !important;
-        font-weight: 700 !important;
-    }
-    .stDownloadButton button p, .stButton button p {
-        color: #142638 !important;
-        -webkit-text-fill-color: #142638 !important;
-    }
-
-    /* Pita Mini Status Temperatur & Baterai (Ringkas untuk Potret HP) */
-    .mini-telemetry-row {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 6px;
-        margin-bottom: 3px;
-    }
-    .mini-pill {
-        background-color: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 8px;
-        padding: 5px 8px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
-    }
-    .mini-pill-left {
-        display: flex;
-        align-items: center;
-        gap: 5px;
-    }
-    .mini-pill-title {
-        font-size: 0.68rem;
-        font-weight: 800;
-        color: #334155 !important;
-        line-height: 1.1;
-    }
-    .mini-pill-right {
-        display: flex;
-        align-items: center;
-        gap: 5px;
-    }
-    .mini-pill-val {
-        font-size: 0.88rem;
-        font-weight: 800;
-        color: #142638 !important;
-    }
-    .mini-badge-ok {
-        background-color: #dcfce7;
-        color: #166534 !important;
-        border: 1px solid #bbf7d0;
-        font-size: 0.58rem;
-        font-weight: 800;
-        padding: 1px 5px;
-        border-radius: 999px;
-    }
-    .mini-badge-warn {
-        background-color: #fef3c7;
-        color: #92400e !important;
-        border: 1px solid #fde68a;
-        font-size: 0.58rem;
-        font-weight: 800;
-        padding: 1px 5px;
-        border-radius: 999px;
-    }
-    .mini-badge-bad {
-        background-color: #fee2e2;
-        color: #991b1b !important;
-        border: 1px solid #fecaca;
-        font-size: 0.58rem;
-        font-weight: 800;
-        padding: 1px 5px;
-        border-radius: 999px;
-    }
-
-    /* Kartu Parameter (Ukuran Ringkas Potret HP) */
-    .sensor-card {
-        background-color: #ffffff;
-        border-radius: 10px;
-        padding: 6px 12px;
-        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
-        border: 1px solid #e2e8f0;
-        margin-bottom: 3px;
-    }
-    .card-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        font-weight: 800;
-        font-size: 0.78rem;
-        color: #142638 !important;
-        margin-bottom: 1px;
-    }
-    .card-body {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin: 1px 0 2px 0;
-    }
-    .card-value {
-        font-size: 1.32rem;
-        font-weight: 800;
-        color: #142638 !important;
-        letter-spacing: -0.3px;
-        padding-right: 2px;
-    }
-    .card-footer {
-        display: flex;
-        justify-content: space-between;
-        font-size: 0.64rem;
-        font-weight: 700;
-        color: #334155 !important;
-        border-top: 1px solid #f1f5f9;
-        padding-top: 3px;
-    }
-    .status-ok { color: #1e8449 !important; }
-    .status-warn { color: #c0392b !important; }
-
-    /* Banner Status Utama & Rekomendasi */
-    .status-banner-ok {
-        background-color: #229954;
-        color: #ffffff !important;
-        border-radius: 8px;
-        padding: 7px 10px;
-        text-align: center;
-        box-shadow: 0 2px 6px rgba(34, 153, 84, 0.2);
-        margin: 2px 0 3px 0;
-    }
-    .status-banner-bad {
-        background-color: #c0392b;
-        color: #ffffff !important;
-        border-radius: 8px;
-        padding: 7px 10px;
-        text-align: center;
-        box-shadow: 0 2px 6px rgba(192, 57, 43, 0.2);
-        margin: 2px 0 3px 0;
-    }
-    .banner-main {
-        font-size: 0.92rem;
-        font-weight: 800;
-        color: #ffffff !important;
-        -webkit-text-fill-color: #ffffff !important;
-        letter-spacing: 0.2px;
-        line-height: 1.18;
-    }
-    .banner-sub {
-        font-size: 0.68rem;
-        font-weight: 500;
-        color: #ffffff !important;
-        -webkit-text-fill-color: #ffffff !important;
-        opacity: 0.95;
-        margin-top: 2px;
-        line-height: 1.18;
-    }
-    .rec-row {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        margin-bottom: 3px;
-    }
-    .rec-arrow {
-        font-size: 1.05rem;
-        font-weight: 800;
-        color: #229954 !important;
-        line-height: 1;
-    }
-    .rec-box-ok {
-        flex: 1;
-        background-color: #229954;
-        color: #ffffff !important;
-        -webkit-text-fill-color: #ffffff !important;
-        border-radius: 6px;
-        padding: 6px 10px;
-        font-size: 0.68rem;
-        font-weight: 700;
-        letter-spacing: 0.1px;
-        line-height: 1.22;
-    }
-    .rec-box-bad {
-        flex: 1;
-        background-color: #c0392b;
-        color: #ffffff !important;
-        -webkit-text-fill-color: #ffffff !important;
-        border-radius: 6px;
-        padding: 6px 10px;
-        font-size: 0.68rem;
-        font-weight: 700;
-        letter-spacing: 0.1px;
-        line-height: 1.22;
-    }
-
-    /* Kartu Putih untuk Grafik */
-    div[data-testid="stVerticalBlockBorderWrapper"] {
-        background-color: #ffffff !important;
-        border-radius: 10px !important;
-        border: 1px solid #e2e8f0 !important;
-        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05) !important;
-        padding: 8px 10px 4px 10px !important;
-        margin-bottom: 10px !important;
-    }
-    .chart-title {
-        font-size: 0.84rem;
-        font-weight: 800;
-        color: #142638 !important;
-        margin-bottom: 2px;
-        padding-left: 2px;
-        line-height: 1.2;
-    }
-    .compact-footer {
-        text-align: center;
-        margin-top: 6px;
-        padding-top: 4px;
-        border-top: 1px solid #cbd5e1;
-        font-size: 0.66rem;
-        font-weight: 600;
-        color: #475569;
-        line-height: 1.2;
-    }
-</style>
-""", unsafe_allow_html=True)
+/* Banner Status Utama & Rekomendasi */
+.status-banner-ok {
+    background-color: #229954;
+    color: #ffffff !important;
+    border-radius: 8px;
+    padding: 7px 10px;
+    text-align: center;
+    box-shadow: 0 2px 6px rgba(34, 153, 84, 0.2);
+    margin: 2px 0 3px 0;
+}
+.status-banner-bad {
+    background-color: #c0392b;
+    color: #ffffff !important;
+    border-radius: 8px;
+    padding: 7px 10px;
+    text-align: center;
+    box-shadow: 0 2px 6px rgba(192, 57, 43, 0.2);
+    margin: 2px 0 3px 0;
+}
+.banner-main {
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    letter-spacing: 0.2px;
+    line-height: 1.18;
+}
+.banner-sub {
+    font-size: 0.68rem;
+    font-weight: 500;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    opacity: 0.95;
+    margin-top: 2px;
+    line-height: 1.18;
+}
+.rec-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 3px;
+}
+.rec-arrow {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #229954 !important;
+    line-height: 1;
+}
+.rec-box-ok {
+    flex: 1;
+    background-color: #229954;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.1px;
+    line-height: 1.22;
+}
+.rec-box-bad {
+    flex: 1;
+    background-color: #c0392b;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.1px;
+    line-height: 1.22;
+}
+div[data-testid="stVerticalBlockBorderWrapper"] {
+    background-color: #ffffff !important;
+    border-radius: 10px !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05) !important;
+    padding: 8px 10px 4px 10px !important;
+    margin-bottom: 10px !important;
+}
+.chart-title {
+    font-size: 0.84rem;
+    font-weight: 800;
+    color: #142638 !important;
+    margin-bottom: 2px;
+    padding-left: 2px;
+    line-height: 1.2;
+}
+.compact-footer {
+    text-align: center;
+    margin-top: 6px;
+    padding-top: 4px;
+    border-top: 1px solid #cbd5e1;
+    font-size: 0.66rem;
+    font-weight: 600;
+    color: #475569;
+    line-height: 1.2;
+}
+</style>""", unsafe_allow_html=True)
 
 # ==========================================
 # 3. STATE PENGATURAN JUMLAH DATA & REFRESH
@@ -566,43 +551,21 @@ def render_pita_suhu_baterai(suhu_val, baterai_val, baterai_raw):
             kelas_bat = "mini-badge-bad"
             warna_bat = "#dc2626"
 
-    ikon_suhu = f"""
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{warna_suhu}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/>
-    </svg>
-    """
-    ikon_baterai = f"""
-    <svg width="16" height="12" viewBox="0 0 24 16" fill="none">
-        <rect x="1" y="2" width="18" height="12" rx="2.5" stroke="{warna_bat}" stroke-width="2"/>
-        <rect x="3" y="4" width="{lebar_isi}" height="8" rx="1" fill="{warna_bat}"/>
-        <path d="M21 6V10" stroke="{warna_bat}" stroke-width="2.2" stroke-linecap="round"/>
-    </svg>
-    """
+    # TANPA spasi di awal baris HTML agar tidak terbaca sebagai code block oleh Markdown!
+    ikon_suhu = f'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{warna_suhu}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>'
+    ikon_baterai = f'<svg width="16" height="12" viewBox="0 0 24 16" fill="none"><rect x="1" y="2" width="18" height="12" rx="2.5" stroke="{warna_bat}" stroke-width="2"/><rect x="3" y="4" width="{lebar_isi}" height="8" rx="1" fill="{warna_bat}"/><path d="M21 6V10" stroke="{warna_bat}" stroke-width="2.2" stroke-linecap="round"/></svg>'
 
-    st.markdown(f"""
-    <div class="mini-telemetry-row">
-        <div class="mini-pill">
-            <div class="mini-pill-left">
-                {ikon_suhu}
-                <span class="mini-pill-title">TEMPERATUR</span>
-            </div>
-            <div class="mini-pill-right">
-                <span class="mini-pill-val">{teks_suhu}</span>
-                <span class="{kelas_suhu}">{badge_suhu}</span>
-            </div>
-        </div>
-        <div class="mini-pill">
-            <div class="mini-pill-left">
-                {ikon_baterai}
-                <span class="mini-pill-title">BATERAI</span>
-            </div>
-            <div class="mini-pill-right">
-                <span class="mini-pill-val">{teks_bat}</span>
-                <span class="{kelas_bat}">{badge_bat}</span>
-            </div>
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
+    html_pita = f"""<div class="mini-telemetry-row">
+<div class="mini-pill">
+<div class="mini-pill-left">{ikon_suhu}<span class="mini-pill-title">TEMPERATUR</span></div>
+<div class="mini-pill-right"><span class="mini-pill-val">{teks_suhu}</span><span class="{kelas_suhu}">{badge_suhu}</span></div>
+</div>
+<div class="mini-pill">
+<div class="mini-pill-left">{ikon_baterai}<span class="mini-pill-title">BATERAI</span></div>
+<div class="mini-pill-right"><span class="mini-pill-val">{teks_bat}</span><span class="{kelas_bat}">{badge_bat}</span></div>
+</div>
+</div>"""
+    st.markdown(html_pita, unsafe_allow_html=True)
 
 def buat_svg_gauge(nilai, maks_skala, warna_utama, warna_track):
     rasio = max(0.0, min(float(nilai) / float(maks_skala), 1.0))
@@ -613,14 +576,12 @@ def buat_svg_gauge(nilai, maks_skala, warna_utama, warna_track):
     x_jarum = cx + (r - 7) * math.cos(sudut_rad)
     y_jarum = cy - (r - 7) * math.sin(sudut_rad)
 
-    return f"""
-    <svg width="96" height="50" viewBox="0 0 96 50">
-        <path d="M 14 44 A 34 34 0 0 1 82 44" fill="none" stroke="{warna_track}" stroke-width="9" stroke-linecap="round"/>
-        <path d="M 14 44 A 34 34 0 0 1 {x_end:.1f} {y_end:.1f}" fill="none" stroke="{warna_utama}" stroke-width="9" stroke-linecap="round"/>
-        <line x1="{cx}" y1="{cy}" x2="{x_jarum:.1f}" y2="{y_jarum:.1f}" stroke="{warna_utama}" stroke-width="2.5" stroke-linecap="round"/>
-        <circle cx="{cx}" cy="{cy}" r="3.5" fill="{warna_utama}"/>
-    </svg>
-    """
+    return f"""<svg width="96" height="50" viewBox="0 0 96 50">
+<path d="M 14 44 A 34 34 0 0 1 82 44" fill="none" stroke="{warna_track}" stroke-width="9" stroke-linecap="round"/>
+<path d="M 14 44 A 34 34 0 0 1 {x_end:.1f} {y_end:.1f}" fill="none" stroke="{warna_utama}" stroke-width="9" stroke-linecap="round"/>
+<line x1="{cx}" y1="{cy}" x2="{x_jarum:.1f}" y2="{y_jarum:.1f}" stroke="{warna_utama}" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="{cx}" cy="{cy}" r="3.5" fill="{warna_utama}"/>
+</svg>"""
 
 def render_kartu_sensor(judul, ikon_svg, nilai_str, nilai_angka, maks_skala, batas_aman, teks_batas, warna_utama, warna_track):
     aman = nilai_angka <= batas_aman
@@ -628,22 +589,20 @@ def render_kartu_sensor(judul, ikon_svg, nilai_str, nilai_angka, maks_skala, bat
     kelas_status = "status-ok" if aman else "status-warn"
     gauge_svg = buat_svg_gauge(nilai_angka, maks_skala, warna_utama, warna_track)
 
-    html_kartu = f"""
-    <div class="sensor-card">
-        <div class="card-header">
-            <span>{judul}</span>
-            <span>{ikon_svg}</span>
-        </div>
-        <div class="card-body">
-            <div>{gauge_svg}</div>
-            <div class="card-value">{nilai_str}</div>
-        </div>
-        <div class="card-footer">
-            <span class="{kelas_status}">{teks_status}</span>
-            <span>{teks_batas}</span>
-        </div>
-    </div>
-    """
+    html_kartu = f"""<div class="sensor-card">
+<div class="card-header">
+<span>{judul}</span>
+<span>{ikon_svg}</span>
+</div>
+<div class="card-body">
+<div>{gauge_svg}</div>
+<div class="card-value">{nilai_str}</div>
+</div>
+<div class="card-footer">
+<span class="{kelas_status}">{teks_status}</span>
+<span>{teks_batas}</span>
+</div>
+</div>"""
     st.markdown(html_kartu, unsafe_allow_html=True)
 
 def render_grafik_tren(df_chart, tinggi_chart=250):
@@ -823,45 +782,43 @@ try:
         label_visibility="collapsed"
     )
 
-    components.html("""
-    <script>
-    (function() {
-        const doc = window.parent.document;
-        function bersihkanRadioNavigasi() {
-            const groups = doc.querySelectorAll('div[data-testid="stRadio"] div[role="radiogroup"]');
-            groups.forEach((group) => {
-                const labels = group.querySelectorAll('label');
-                const isNav = Array.from(labels).some(lbl =>
-                    ["Dashboard", "Detail Parameter", "Log Data", "Pengaturan"].includes(lbl.innerText.trim())
-                );
-                if (!isNav) return;
+    components.html("""<script>
+(function() {
+    const doc = window.parent.document;
+    function bersihkanRadioNavigasi() {
+        const groups = doc.querySelectorAll('div[data-testid="stRadio"] div[role="radiogroup"]');
+        groups.forEach((group) => {
+            const labels = group.querySelectorAll('label');
+            const isNav = Array.from(labels).some(lbl =>
+                ["Dashboard", "Detail Parameter", "Log Data", "Pengaturan"].includes(lbl.innerText.trim())
+            );
+            if (!isNav) return;
 
-                labels.forEach((lbl) => {
-                    const children = Array.from(lbl.children);
-                    children.forEach((ch) => {
-                        const txt = (ch.innerText || "").trim();
-                        const hasInput = ch.querySelector && ch.querySelector('input[type="radio"]');
-                        if (hasInput || (!txt && ch.tagName !== "P")) {
-                            ch.style.setProperty("display", "none", "important");
-                            ch.style.setProperty("width", "0px", "important");
-                            ch.style.setProperty("height", "0px", "important");
-                            ch.style.setProperty("margin", "0px", "important");
-                            ch.style.setProperty("padding", "0px", "important");
-                        }
-                    });
-                    const inp = lbl.querySelector('input[type="radio"]');
-                    if (inp) {
-                        inp.style.setProperty("display", "none", "important");
+            labels.forEach((lbl) => {
+                const children = Array.from(lbl.children);
+                children.forEach((ch) => {
+                    const txt = (ch.innerText || "").trim();
+                    const hasInput = ch.querySelector && ch.querySelector('input[type="radio"]');
+                    if (hasInput || (!txt && ch.tagName !== "P")) {
+                        ch.style.setProperty("display", "none", "important");
+                        ch.style.setProperty("width", "0px", "important");
+                        ch.style.setProperty("height", "0px", "important");
+                        ch.style.setProperty("margin", "0px", "important");
+                        ch.style.setProperty("padding", "0px", "important");
                     }
                 });
+                const inp = lbl.querySelector('input[type="radio"]');
+                if (inp) {
+                    inp.style.setProperty("display", "none", "important");
+                }
             });
-        }
-        bersihkanRadioNavigasi();
-        const observer = new MutationObserver(bersihkanRadioNavigasi);
-        observer.observe(doc.body, { childList: true, subtree: true });
-    })();
-    </script>
-    """, height=0)
+        });
+    }
+    bersihkanRadioNavigasi();
+    const observer = new MutationObserver(bersihkanRadioNavigasi);
+    observer.observe(doc.body, { childList: true, subtree: true });
+})();
+</script>""", height=0)
 
     if halaman == "Dashboard":
         interval_dash = "20s" if st.session_state.auto_refresh else None
@@ -932,46 +889,38 @@ try:
             semua_aman = (terbaru_live["EC"] <= BATAS_EC) and (terbaru_live["TDS"] <= BATAS_TDS) and (terbaru_live["Turbidity"] <= BATAS_TURBIDITY)
 
             if semua_aman:
-                st.markdown("""
-                <div class="status-banner-ok">
-                    <div class="banner-main">STATUS KUALITAS AIR: BAIK (AMAN DIGUNAKAN)</div>
-                    <div class="banner-sub">PARAMETER MEMENUHI SYARAT (Permenkes No. 2 Tahun 2023)</div>
-                </div>
-                <div class="rec-row">
-                    <div class="rec-arrow">↳</div>
-                    <div class="rec-box-ok">REKOMENDASI: AIR DAPAT DIGUNAKAN UNTUK KEPERLUAN DOMESTIK. PERTAHANKAN PEMANTAUAN RUTIN DAN PERAWATAN SUMUR.</div>
-                </div>
-                """, unsafe_allow_html=True)
+                st.markdown("""<div class="status-banner-ok">
+<div class="banner-main">STATUS KUALITAS AIR: BAIK (AMAN DIGUNAKAN)</div>
+<div class="banner-sub">PARAMETER MEMENUHI SYARAT (Permenkes No. 2 Tahun 2023)</div>
+</div>
+<div class="rec-row">
+<div class="rec-arrow">↳</div>
+<div class="rec-box-ok">REKOMENDASI: AIR DAPAT DIGUNAKAN UNTUK KEPERLUAN DOMESTIK. PERTAHANKAN PEMANTAUAN RUTIN DAN PERAWATAN SUMUR.</div>
+</div>""", unsafe_allow_html=True)
 
-                components.html("""
-                <script>
-                    if (window.parent && window.parent.AndroidAlarmBridge) {
-                        window.parent.AndroidAlarmBridge.resetWaterAlert();
-                    }
-                </script>
-                """, height=0)
+                components.html("""<script>
+if (window.parent && window.parent.AndroidAlarmBridge) {
+    window.parent.AndroidAlarmBridge.resetWaterAlert();
+}
+</script>""", height=0)
             else:
-                st.markdown(f"""
-                <div class="status-banner-bad">
-                    <div class="banner-main">STATUS KUALITAS AIR: TIDAK MEMENUHI SYARAT (WASPADA)</div>
-                    <div class="banner-sub">{terbaru_live['Status_Teks']} (Permenkes No. 2 Tahun 2023)</div>
-                </div>
-                <div class="rec-row">
-                    <div class="rec-arrow" style="color:#c0392b !important;">↳</div>
-                    <div class="rec-box-bad">REKOMENDASI: LAKUKAN PENYARINGAN / FILTRASI SEBELUM DIGUNAKAN UNTUK KEPERLUAN DOMESTIK DAN PERIKSA KONDISI SUMUR.</div>
-                </div>
-                """, unsafe_allow_html=True)
+                st.markdown(f"""<div class="status-banner-bad">
+<div class="banner-main">STATUS KUALITAS AIR: TIDAK MEMENUHI SYARAT (WASPADA)</div>
+<div class="banner-sub">{terbaru_live['Status_Teks']} (Permenkes No. 2 Tahun 2023)</div>
+</div>
+<div class="rec-row">
+<div class="rec-arrow" style="color:#c0392b !important;">↳</div>
+<div class="rec-box-bad">REKOMENDASI: LAKUKAN PENYARINGAN / FILTRASI SEBELUM DIGUNAKAN UNTUK KEPERLUAN DOMESTIK DAN PERIKSA KONDISI SUMUR.</div>
+</div>""", unsafe_allow_html=True)
 
-                components.html("""
-                <script>
-                    if (window.parent && window.parent.AndroidAlarmBridge) {
-                        window.parent.AndroidAlarmBridge.triggerWaterAlert(
-                            "PERINGATAN KUALITAS AIR!",
-                            "Parameter air sumur FTG melewati batas aman Permenkes!"
-                        );
-                    }
-                </script>
-                """, height=0)
+                components.html("""<script>
+if (window.parent && window.parent.AndroidAlarmBridge) {
+    window.parent.AndroidAlarmBridge.triggerWaterAlert(
+        "PERINGATAN KUALITAS AIR!",
+        "Parameter air sumur FTG melewati batas aman Permenkes!"
+    );
+}
+</script>""", height=0)
 
             st.markdown('</div>', unsafe_allow_html=True)
 
@@ -1228,8 +1177,4 @@ except Exception as e:
     st.error(f"Terjadi kendala koneksi ke ThingSpeak: {e}")
 
 # Footer Kredit Pembuat Aplikasi
-st.markdown("""
-<div class="compact-footer">
-    Created by Kelompok Capstone A1 2026 — Teknik Geologi FTG Unpad &nbsp;|&nbsp; Sistem Pemantauan Kualitas Air Sumur
-</div>
-""", unsafe_allow_html=True)
+st.markdown("""<div class="compact-footer">Created by Kelompok Capstone A1 2026 — Teknik Geologi FTG Unpad &nbsp;|&nbsp; Sistem Pemantauan Kualitas Air Sumur</div>""", unsafe_allow_html=True)
