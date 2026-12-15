@@ -1,6 +1,7 @@
 import streamlit as st
 import streamlit.components.v1 as components
 import pandas as pd
+import numpy as np
 import requests
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
@@ -430,71 +431,4 @@ def aktifkan_semua_data():
     st.session_state.radio_mode_data = "Tampilkan Seluruh Data Log (Maks. 8000)"
     st.cache_data.clear()
 
-def ubah_mode_dari_radio():
-    pilihan = st.session_state.radio_mode_data
-    st.session_state.tampilkan_semua = (pilihan == "Tampilkan Seluruh Data Log (Maks. 8000)")
-    st.cache_data.clear()
-
-def ubah_mode_dari_sidebar():
-    st.session_state.tampilkan_semua = st.session_state.sb_semua
-    st.session_state.radio_mode_data = (
-        "Tampilkan Seluruh Data Log (Maks. 8000)"
-        if st.session_state.tampilkan_semua
-        else "Batasi Jumlah Data Terbaru (Slider)"
-    )
-    st.cache_data.clear()
-
-# ==========================================
-# 4. FUNGSI PENARIKAN DATA THINGSPEAK
-# ==========================================
-def konversi_baterai_persen(nilai_raw):
-    """Mendukung pembacaan langsung 0-100% maupun tegangan baterai Li-Ion 3.0V-4.2V."""
-    val = float(nilai_raw)
-    if val <= 0:
-        return 0.0
-    if val <= 5.0:
-        persen = ((val - 3.0) / (4.2 - 3.0)) * 100.0
-        return max(0.0, min(100.0, persen))
-    return max(0.0, min(100.0, val))
-
-@st.cache_data(ttl=15)
-def ambil_data_thingspeak(channel_id, api_key, results):
-    url = f"https://api.thingspeak.com/channels/{channel_id}/feeds.json?results={results}&status=true"
-    if api_key:
-        url += f"&api_key={api_key}"
-
-    resp = requests.get(url, timeout=15)
-    resp.raise_for_status()
-    data_json = resp.json()
-    feeds = data_json.get("feeds", [])
-    total_channel = data_json.get("channel", {}).get("last_entry_id", len(feeds))
-
-    if not feeds:
-        return pd.DataFrame(), 0
-
-    df = pd.DataFrame(feeds)
-    df["Waktu_WIB"] = pd.to_datetime(df["created_at"]).dt.tz_convert("Asia/Jakarta")
-    df["TDS"] = pd.to_numeric(df.get(FIELD_TDS, 0.0), errors="coerce").fillna(0.0)
-    df["EC"] = pd.to_numeric(df.get(FIELD_EC, 0.0), errors="coerce").fillna(0.0)
-    df["Turbidity"] = pd.to_numeric(df.get(FIELD_TURBIDITY, 0.0), errors="coerce").fillna(0.0)
-    df["Kode_Status"] = pd.to_numeric(df.get(FIELD_STATUS, 0), errors="coerce").fillna(0).astype(int)
-
-    # Pembacaan Temperatur & Baterai
-    if FIELD_SUHU in df.columns:
-        df["Suhu"] = pd.to_numeric(df[FIELD_SUHU], errors="coerce")
-    else:
-        df["Suhu"] = pd.NA
-
-    if FIELD_BATERAI in df.columns:
-        df["Baterai_Raw"] = pd.to_numeric(df[FIELD_BATERAI], errors="coerce")
-        df["Baterai"] = df["Baterai_Raw"].apply(
-            lambda x: konversi_baterai_persen(x) if pd.notna(x) else pd.NA
-        )
-    else:
-        df["Baterai_Raw"] = pd.NA
-        df["Baterai"] = pd.NA
-
-    status_bawaan = df["Kode_Status"].apply(
-        lambda x: "AMAN - Memenuhi baku mutu" if x == 0 else "TIDAK AMAN - Melewati ambang batas"
-    )
-    if "status" in df.columns:
+def ubah_mode
