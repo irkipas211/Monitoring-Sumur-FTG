@@ -38,7 +38,7 @@ st.set_page_config(
 )
 
 # ==========================================
-# 2. CUSTOM CSS: MODE TERANG & KUNCI 1 LAYAR TANPA SCROLL
+# 2. CUSTOM CSS: MODE TERANG & 1 LAYAR TANPA SCROLL (FLEX 100VH)
 # ==========================================
 st.markdown("""
 <style>
@@ -57,7 +57,7 @@ st.markdown("""
         font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     }
 
-    /* Kunci total tinggi layar agar tidak ada scroll */
+    /* Kunci 1 layar penuh tanpa scroll halaman & tarik bagian bawah naik */
     html, body, #root, .stApp,
     [data-testid="stAppViewContainer"],
     [data-testid="stMain"],
@@ -70,9 +70,16 @@ st.markdown("""
         overflow: hidden !important;
     }
 
+    [data-testid="stMainBlockContainer"] > div {
+        height: 100% !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+    }
+
     [data-testid="stHeader"] {
-        height: 1.5rem !important;
-        min-height: 1.5rem !important;
+        height: 1.35rem !important;
+        min-height: 1.35rem !important;
         background-color: transparent !important;
     }
     [data-testid="stHeader"] *,
@@ -86,26 +93,26 @@ st.markdown("""
     }
 
     .block-container {
-        padding-top: 1.4rem !important;
+        padding-top: 1.25rem !important;
         padding-bottom: 0.25rem !important;
-        padding-left: 0.9rem !important;
-        padding-right: 0.9rem !important;
+        padding-left: 0.85rem !important;
+        padding-right: 0.85rem !important;
         max-width: 100% !important;
     }
 
     .main-title {
-        font-size: 1.32rem;
+        font-size: 1.28rem;
         font-weight: 800;
         color: #142638 !important;
         letter-spacing: -0.4px;
         margin-bottom: 1px;
-        line-height: 1.15;
+        line-height: 1.12;
     }
     .sub-title {
-        font-size: 0.70rem;
+        font-size: 0.68rem;
         font-weight: 600;
         color: #334155 !important;
-        margin-bottom: 5px;
+        margin-bottom: 4px;
         line-height: 1.15;
     }
 
@@ -113,14 +120,14 @@ st.markdown("""
     [role="tablist"] {
         gap: 16px !important;
         border-bottom: 1px solid #cbd5e1 !important;
-        margin-bottom: 6px !important;
+        margin-bottom: 5px !important;
         background-color: transparent !important;
     }
     [role="tab"] {
-        height: 26px !important;
+        height: 24px !important;
         background-color: transparent !important;
         border: none !important;
-        padding: 0 2px 4px 2px !important;
+        padding: 0 2px 3px 2px !important;
         color: #1e293b !important;
         opacity: 1 !important;
     }
@@ -129,7 +136,7 @@ st.markdown("""
         color: #1e293b !important;
         -webkit-text-fill-color: #1e293b !important;
         font-weight: 600 !important;
-        font-size: 0.82rem !important;
+        font-size: 0.80rem !important;
         opacity: 1 !important;
     }
     [role="tab"][aria-selected="true"] p,
@@ -151,27 +158,40 @@ st.markdown("""
         color: #142638 !important;
         border: 1px solid #cbd5e1 !important;
         font-weight: 700 !important;
+        padding-top: 0.2rem !important;
+        padding-bottom: 0.2rem !important;
+        min-height: 2rem !important;
     }
     .stDownloadButton button p, .stButton button p {
         color: #142638 !important;
         -webkit-text-fill-color: #142638 !important;
+        font-size: 0.78rem !important;
+    }
+
+    /* Padatkan alert & subheader pada tab Log Data / Detail / Pengaturan */
+    [data-testid="stAlert"] {
+        padding: 0.35rem 0.65rem !important;
+        margin-bottom: 0.35rem !important;
+    }
+    .stCheckbox {
+        margin-bottom: 0.25rem !important;
     }
 
     /* Kartu Parameter Atas */
     .sensor-card {
         background-color: #ffffff;
         border-radius: 10px;
-        padding: 7px 12px;
+        padding: 6px 12px;
         box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
         border: 1px solid #e2e8f0;
-        margin-bottom: 5px;
+        margin-bottom: 4px;
     }
     .card-header {
         display: flex;
         justify-content: space-between;
         align-items: center;
         font-weight: 800;
-        font-size: 0.80rem;
+        font-size: 0.78rem;
         color: #142638 !important;
         margin-bottom: 1px;
     }
@@ -179,10 +199,10 @@ st.markdown("""
         display: flex;
         align-items: center;
         justify-content: space-between;
-        margin: 1px 0 3px 0;
+        margin: 1px 0 2px 0;
     }
     .card-value {
-        font-size: 1.40rem;
+        font-size: 1.35rem;
         font-weight: 800;
         color: #142638 !important;
         letter-spacing: -0.4px;
@@ -191,11 +211,11 @@ st.markdown("""
     .card-footer {
         display: flex;
         justify-content: space-between;
-        font-size: 0.66rem;
+        font-size: 0.64rem;
         font-weight: 700;
         color: #334155 !important;
         border-top: 1px solid #f1f5f9;
-        padding-top: 3px;
+        padding-top: 2px;
     }
     .status-ok { color: #1e8449 !important; }
     .status-warn { color: #c0392b !important; }
@@ -205,22 +225,22 @@ st.markdown("""
         background-color: #229954;
         color: #ffffff !important;
         border-radius: 8px;
-        padding: 7px 12px;
+        padding: 6px 12px;
         text-align: center;
         box-shadow: 0 2px 6px rgba(34, 153, 84, 0.2);
-        margin: 3px 0 4px 0;
+        margin: 2px 0 3px 0;
     }
     .status-banner-bad {
         background-color: #c0392b;
         color: #ffffff !important;
         border-radius: 8px;
-        padding: 7px 12px;
+        padding: 6px 12px;
         text-align: center;
         box-shadow: 0 2px 6px rgba(192, 57, 43, 0.2);
-        margin: 3px 0 4px 0;
+        margin: 2px 0 3px 0;
     }
     .banner-main {
-        font-size: 0.98rem;
+        font-size: 0.94rem;
         font-weight: 800;
         color: #ffffff !important;
         -webkit-text-fill-color: #ffffff !important;
@@ -228,7 +248,7 @@ st.markdown("""
         line-height: 1.15;
     }
     .banner-sub {
-        font-size: 0.72rem;
+        font-size: 0.70rem;
         font-weight: 500;
         color: #ffffff !important;
         -webkit-text-fill-color: #ffffff !important;
@@ -240,10 +260,10 @@ st.markdown("""
         display: flex;
         align-items: center;
         gap: 6px;
-        margin-bottom: 5px;
+        margin-bottom: 4px;
     }
     .rec-arrow {
-        font-size: 1.1rem;
+        font-size: 1.05rem;
         font-weight: 800;
         color: #229954 !important;
         line-height: 1;
@@ -254,11 +274,11 @@ st.markdown("""
         color: #ffffff !important;
         -webkit-text-fill-color: #ffffff !important;
         border-radius: 6px;
-        padding: 5px 10px;
-        font-size: 0.72rem;
+        padding: 4px 10px;
+        font-size: 0.70rem;
         font-weight: 700;
         letter-spacing: 0.1px;
-        line-height: 1.2;
+        line-height: 1.18;
     }
     .rec-box-bad {
         flex: 1;
@@ -266,11 +286,11 @@ st.markdown("""
         color: #ffffff !important;
         -webkit-text-fill-color: #ffffff !important;
         border-radius: 6px;
-        padding: 5px 10px;
-        font-size: 0.72rem;
+        padding: 4px 10px;
+        font-size: 0.70rem;
         font-weight: 700;
         letter-spacing: 0.1px;
-        line-height: 1.2;
+        line-height: 1.18;
     }
 
     /* Kartu Putih untuk Grafik Bawah */
@@ -279,22 +299,22 @@ st.markdown("""
         border-radius: 10px !important;
         border: 1px solid #e2e8f0 !important;
         box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05) !important;
-        padding: 5px 8px 2px 8px !important;
+        padding: 4px 8px 2px 8px !important;
     }
     .chart-title {
-        font-size: 0.82rem;
+        font-size: 0.80rem;
         font-weight: 800;
         color: #142638 !important;
         margin-bottom: 0px;
         padding-left: 2px;
-        line-height: 1.15;
+        line-height: 1.12;
     }
     .compact-footer {
         text-align: center;
-        margin-top: 3px;
+        margin-top: 2px;
         padding-top: 2px;
         border-top: 1px solid #cbd5e1;
-        font-size: 0.68rem;
+        font-size: 0.66rem;
         font-weight: 600;
         color: #475569;
         line-height: 1.15;
@@ -391,16 +411,16 @@ def format_waktu_indonesia(ts):
 def buat_svg_gauge(nilai, maks_skala, warna_utama, warna_track):
     rasio = max(0.0, min(float(nilai) / float(maks_skala), 1.0))
     sudut_rad = math.pi * (1.0 - rasio)
-    cx, cy, r = 55, 52, 40
+    cx, cy, r = 52, 49, 38
     x_end = cx + r * math.cos(sudut_rad)
     y_end = cy - r * math.sin(sudut_rad)
     x_jarum = cx + (r - 8) * math.cos(sudut_rad)
     y_jarum = cy - (r - 8) * math.sin(sudut_rad)
 
     return f"""
-    <svg width="110" height="58" viewBox="0 0 110 58">
-        <path d="M 15 52 A 40 40 0 0 1 95 52" fill="none" stroke="{warna_track}" stroke-width="10" stroke-linecap="round"/>
-        <path d="M 15 52 A 40 40 0 0 1 {x_end:.1f} {y_end:.1f}" fill="none" stroke="{warna_utama}" stroke-width="10" stroke-linecap="round"/>
+    <svg width="104" height="54" viewBox="0 0 104 54">
+        <path d="M 14 49 A 38 38 0 0 1 90 49" fill="none" stroke="{warna_track}" stroke-width="10" stroke-linecap="round"/>
+        <path d="M 14 49 A 38 38 0 0 1 {x_end:.1f} {y_end:.1f}" fill="none" stroke="{warna_utama}" stroke-width="10" stroke-linecap="round"/>
         <line x1="{cx}" y1="{cy}" x2="{x_jarum:.1f}" y2="{y_jarum:.1f}" stroke="{warna_utama}" stroke-width="3" stroke-linecap="round"/>
         <circle cx="{cx}" cy="{cy}" r="4" fill="{warna_utama}"/>
     </svg>
@@ -497,9 +517,9 @@ try:
 
         col1, col2, col3 = st.columns(3)
 
-        ikon_ec = '<svg width="16" height="16" viewBox="0 0 24 24" fill="#2980b9"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>'
-        ikon_tds = '<svg width="16" height="16" viewBox="0 0 24 24" fill="#27ae60"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>'
-        ikon_turb = '<svg width="16" height="16" viewBox="0 0 24 24" fill="#7d3c98"><circle cx="12" cy="12" r="7"/><circle cx="6" cy="17" r="2"/><circle cx="18" cy="7" r="1.5"/></svg>'
+        ikon_ec = '<svg width="15" height="15" viewBox="0 0 24 24" fill="#2980b9"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>'
+        ikon_tds = '<svg width="15" height="15" viewBox="0 0 24 24" fill="#27ae60"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>'
+        ikon_turb = '<svg width="15" height="15" viewBox="0 0 24 24" fill="#7d3c98"><circle cx="12" cy="12" r="7"/><circle cx="6" cy="17" r="2"/><circle cx="18" cy="7" r="1.5"/></svg>'
 
         with col1:
             render_kartu_sensor(
@@ -614,8 +634,8 @@ try:
                 )
 
                 fig_ec_tds.update_layout(
-                    height=185,
-                    margin=dict(l=48, r=48, t=20, b=28),
+                    height=175,
+                    margin=dict(l=46, r=46, t=18, b=24),
                     plot_bgcolor="white",
                     paper_bgcolor="white",
                     font=dict(color="#142638", size=9),
@@ -670,8 +690,8 @@ try:
                     )
                 )
                 fig_turb.update_layout(
-                    height=185,
-                    margin=dict(l=46, r=18, t=20, b=28),
+                    height=175,
+                    margin=dict(l=44, r=16, t=18, b=24),
                     plot_bgcolor="white",
                     paper_bgcolor="white",
                     font=dict(color="#142638", size=9),
@@ -702,7 +722,7 @@ try:
         render_tab_dashboard()
 
     with tab_detail:
-        st.subheader(f"Ringkasan Statistik Pengukuran ({len(df):,} Data)")
+        st.markdown(f"**Ringkasan Statistik Pengukuran ({len(df):,} Data)**")
         stat_df = pd.DataFrame({
             "Parameter": ["Daya Hantar Listrik (EC)", "Total Padatan Terlarut (TDS)", "Kekeruhan (Turbidity)"],
             "Satuan": ["µS/cm", "ppm", "NTU"],
@@ -712,14 +732,14 @@ try:
             "Maksimum": [round(df["EC"].max(), 2), round(df["TDS"].max(), 2), round(df["Turbidity"].max(), 2)],
             "Batas Permenkes": [f"≤ {BATAS_EC} µS/cm", f"≤ {BATAS_TDS} ppm", f"≤ {BATAS_TURBIDITY} NTU"]
         })
-        st.dataframe(stat_df, use_container_width=True, hide_index=True)
+        st.dataframe(stat_df, use_container_width=True, hide_index=True, height=220)
 
     with tab_log:
-        st.subheader("Riwayat Data Bank ThingSpeak (WIB)")
+        st.markdown("**Riwayat Data Bank ThingSpeak (WIB)**")
         waktu_awal_all = df["Waktu_WIB"].iloc[0]
         waktu_akhir_all = df["Waktu_WIB"].iloc[-1]
         st.info(
-            f"Total data dimuat: **{len(df):,} entri** (dari **{total_entri_channel:,} entri** di Channel {CHANNEL_ID}) | "
+            f"Data dimuat: **{len(df):,} / {total_entri_channel:,} entri** (Channel {CHANNEL_ID}) | "
             f"Rentang: **{format_waktu_indonesia(waktu_awal_all)}** s.d. **{format_waktu_indonesia(waktu_akhir_all)}**"
         )
 
@@ -729,10 +749,12 @@ try:
             key="chk_filter_waktu"
         )
         df_filtered = df.copy()
+        tinggi_tabel_log = 335
 
         wadah_filter = st.empty()
 
         if aktifkan_filter_waktu:
+            tinggi_tabel_log = 155
             with wadah_filter.container(border=True):
                 tahun_tersedia = sorted(df["Waktu_WIB"].dt.year.unique().tolist())
 
@@ -842,7 +864,7 @@ try:
             df_tampil,
             use_container_width=True,
             hide_index=True,
-            height=420,
+            height=tinggi_tabel_log,
             key="tabel_log_data_utama",
             column_config={
                 "entry_id": st.column_config.NumberColumn("entry_id", width="small", pinned=True),
@@ -856,8 +878,8 @@ try:
         )
 
     with tab_menu:
-        st.subheader("Kontrol Pembaruan & Jumlah Data Historis")
-        st.info(f"Terhubung ke ThingSpeak Channel ID: **{CHANNEL_ID}** | Total rekaman historis di server: **{total_entri_channel:,} titik**.")
+        st.markdown("**Kontrol Pembaruan & Jumlah Data Historis**")
+        st.info(f"ThingSpeak Channel ID: **{CHANNEL_ID}** | Total rekaman historis di server: **{total_entri_channel:,} titik**.")
 
         opsi_radio = ["Batasi Jumlah Data Terbaru (Slider)", "Tampilkan Seluruh Data Log (Maks. 8000)"]
         if "radio_mode_data" not in st.session_state:
