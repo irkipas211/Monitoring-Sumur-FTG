@@ -38,11 +38,10 @@ st.set_page_config(
 )
 
 # ==========================================
-# 2. CUSTOM CSS: PAKSA MODE TERANG DI SEMUA PERANGKAT
+# 2. CUSTOM CSS: MODE TERANG & OPTIMASI PORTRAIT (HP)
 # ==========================================
 st.markdown("""
 <style>
-    /* Kunci skema warna terang pada level browser & variabel akar Streamlit */
     :root, html, body, .stApp {
         color-scheme: light !important;
         --primary-color: #229954 !important;
@@ -58,7 +57,19 @@ st.markdown("""
         font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     }
 
-    /* Paksa ikon & teks toolbar kanan atas tetap gelap */
+    /* Pastikan scroll vertikal tetap aktif & nyaman pada layar portrait / HP */
+    html, body, .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+        height: auto !important;
+        min-height: 100vh !important;
+    }
+
+    [data-testid="stHeader"] {
+        height: 2rem !important;
+        min-height: 2rem !important;
+        background-color: transparent !important;
+    }
     [data-testid="stHeader"] *,
     [data-testid="stToolbar"] *,
     [data-testid="stDecoration"] {
@@ -70,37 +81,42 @@ st.markdown("""
     }
 
     .block-container {
-        padding-top: 3.8rem !important;
-        padding-bottom: 2rem;
+        padding-top: 2.2rem !important;
+        padding-bottom: 1.2rem !important;
+        padding-left: 1rem !important;
+        padding-right: 1rem !important;
         max-width: 1380px;
     }
+
     .main-title {
-        font-size: 2.1rem;
+        font-size: 1.5rem;
         font-weight: 800;
         color: #142638 !important;
-        letter-spacing: -0.5px;
+        letter-spacing: -0.4px;
         margin-bottom: 2px;
         line-height: 1.2;
     }
     .sub-title {
-        font-size: 0.92rem;
+        font-size: 0.78rem;
         font-weight: 600;
         color: #334155 !important;
-        margin-bottom: 14px;
+        margin-bottom: 10px;
+        line-height: 1.3;
     }
 
-    /* Selektor langsung role="tab" agar teks tab selalu kontras di Dark maupun Light Mode */
+    /* Tab */
     [role="tablist"] {
-        gap: 24px !important;
+        gap: 16px !important;
         border-bottom: 1px solid #cbd5e1 !important;
-        margin-bottom: 18px !important;
+        margin-bottom: 12px !important;
         background-color: transparent !important;
+        flex-wrap: wrap !important;
     }
     [role="tab"] {
-        height: 40px !important;
+        height: 32px !important;
         background-color: transparent !important;
         border: none !important;
-        padding: 0 4px 8px 4px !important;
+        padding: 0 2px 6px 2px !important;
         color: #1e293b !important;
         opacity: 1 !important;
     }
@@ -109,7 +125,7 @@ st.markdown("""
         color: #1e293b !important;
         -webkit-text-fill-color: #1e293b !important;
         font-weight: 600 !important;
-        font-size: 0.98rem !important;
+        font-size: 0.88rem !important;
         opacity: 1 !important;
     }
     [role="tab"][aria-selected="true"] p,
@@ -122,7 +138,6 @@ st.markdown("""
         background-color: #b91c1c !important;
     }
 
-    /* Pastikan teks, input, & tombol tetap gelap tanpa mengganggu kanvas tabel */
     .stMarkdown h1, .stMarkdown h2, .stMarkdown h3, .stMarkdown p,
     [data-testid="stAlert"] p, [data-testid="stWidgetLabel"] p {
         color: #142638 !important;
@@ -138,21 +153,21 @@ st.markdown("""
         -webkit-text-fill-color: #142638 !important;
     }
 
-    /* Kartu Parameter Atas */
+    /* Kartu Parameter */
     .sensor-card {
         background-color: #ffffff;
         border-radius: 12px;
-        padding: 16px 20px;
-        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+        padding: 12px 16px;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
         border: 1px solid #e2e8f0;
-        margin-bottom: 14px;
+        margin-bottom: 10px;
     }
     .card-header {
         display: flex;
         justify-content: space-between;
         align-items: center;
         font-weight: 800;
-        font-size: 1.02rem;
+        font-size: 0.92rem;
         color: #142638 !important;
         margin-bottom: 4px;
     }
@@ -160,72 +175,75 @@ st.markdown("""
         display: flex;
         align-items: center;
         justify-content: space-between;
-        margin: 6px 0 8px 0;
+        margin: 4px 0 6px 0;
     }
     .card-value {
-        font-size: 2.15rem;
+        font-size: 1.75rem;
         font-weight: 800;
         color: #142638 !important;
-        letter-spacing: -0.5px;
-        padding-right: 8px;
+        letter-spacing: -0.4px;
+        padding-right: 6px;
     }
     .card-footer {
         display: flex;
         justify-content: space-between;
-        font-size: 0.80rem;
+        gap: 8px;
+        font-size: 0.74rem;
         font-weight: 700;
         color: #334155 !important;
         border-top: 1px solid #f1f5f9;
-        padding-top: 8px;
+        padding-top: 6px;
     }
     .status-ok { color: #1e8449 !important; }
     .status-warn { color: #c0392b !important; }
 
-    /* Banner Status Utama */
+    /* Banner Status Utama & Rekomendasi */
     .status-banner-ok {
         background-color: #229954;
         color: #ffffff !important;
         border-radius: 10px;
-        padding: 16px 20px;
+        padding: 12px 16px;
         text-align: center;
-        box-shadow: 0 2px 8px rgba(34, 153, 84, 0.25);
-        margin: 6px 0 12px 0;
+        box-shadow: 0 2px 8px rgba(34, 153, 84, 0.22);
+        margin: 6px 0 8px 0;
     }
     .status-banner-bad {
         background-color: #c0392b;
         color: #ffffff !important;
         border-radius: 10px;
-        padding: 16px 20px;
+        padding: 12px 16px;
         text-align: center;
-        box-shadow: 0 2px 8px rgba(192, 57, 43, 0.25);
-        margin: 6px 0 12px 0;
+        box-shadow: 0 2px 8px rgba(192, 57, 43, 0.22);
+        margin: 6px 0 8px 0;
     }
     .banner-main {
-        font-size: 1.45rem;
+        font-size: 1.15rem;
         font-weight: 800;
         color: #ffffff !important;
         -webkit-text-fill-color: #ffffff !important;
-        letter-spacing: 0.3px;
+        letter-spacing: 0.2px;
+        line-height: 1.25;
     }
     .banner-sub {
-        font-size: 0.90rem;
+        font-size: 0.80rem;
         font-weight: 500;
         color: #ffffff !important;
         -webkit-text-fill-color: #ffffff !important;
         opacity: 0.95;
-        margin-top: 2px;
+        margin-top: 3px;
+        line-height: 1.25;
     }
     .rec-row {
         display: flex;
-        align-items: center;
-        gap: 12px;
-        margin-bottom: 18px;
+        align-items: flex-start;
+        gap: 10px;
+        margin-bottom: 12px;
     }
     .rec-arrow {
-        font-size: 1.7rem;
+        font-size: 1.35rem;
         font-weight: 800;
         color: #229954 !important;
-        line-height: 1;
+        line-height: 1.1;
     }
     .rec-box-ok {
         flex: 1;
@@ -233,10 +251,11 @@ st.markdown("""
         color: #ffffff !important;
         -webkit-text-fill-color: #ffffff !important;
         border-radius: 8px;
-        padding: 10px 18px;
-        font-size: 0.88rem;
+        padding: 8px 14px;
+        font-size: 0.80rem;
         font-weight: 700;
-        letter-spacing: 0.2px;
+        letter-spacing: 0.1px;
+        line-height: 1.3;
     }
     .rec-box-bad {
         flex: 1;
@@ -244,26 +263,87 @@ st.markdown("""
         color: #ffffff !important;
         -webkit-text-fill-color: #ffffff !important;
         border-radius: 8px;
-        padding: 10px 18px;
-        font-size: 0.88rem;
+        padding: 8px 14px;
+        font-size: 0.80rem;
         font-weight: 700;
-        letter-spacing: 0.2px;
+        letter-spacing: 0.1px;
+        line-height: 1.3;
     }
 
-    /* Kartu Putih untuk Grafik Bawah */
+    /* Kartu Putih Grafik */
     div[data-testid="stVerticalBlockBorderWrapper"] {
         background-color: #ffffff !important;
         border-radius: 12px !important;
         border: 1px solid #e2e8f0 !important;
-        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06) !important;
-        padding: 10px 14px 4px 14px !important;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05) !important;
+        padding: 8px 12px 4px 12px !important;
+        margin-bottom: 8px !important;
     }
     .chart-title {
-        font-size: 1.05rem;
+        font-size: 0.92rem;
         font-weight: 800;
         color: #142638 !important;
         margin-bottom: 2px;
-        padding-left: 4px;
+        padding-left: 2px;
+        line-height: 1.2;
+    }
+    .compact-footer {
+        text-align: center;
+        margin-top: 14px;
+        padding-top: 8px;
+        border-top: 1px solid #cbd5e1;
+        font-size: 0.76rem;
+        font-weight: 600;
+        color: #475569;
+        line-height: 1.3;
+    }
+
+    /* Penyesuaian khusus layar potret / HP sempit (< 768px) */
+    @media (max-width: 768px) {
+        .block-container {
+            padding-top: 2.3rem !important;
+            padding-left: 0.7rem !important;
+            padding-right: 0.7rem !important;
+        }
+        .main-title {
+            font-size: 1.12rem !important;
+        }
+        .sub-title {
+            font-size: 0.68rem !important;
+            margin-bottom: 8px !important;
+        }
+        [role="tablist"] {
+            gap: 10px !important;
+        }
+        [role="tab"] p,
+        [role="tab"] span {
+            font-size: 0.78rem !important;
+        }
+        .sensor-card {
+            padding: 10px 12px !important;
+            margin-bottom: 8px !important;
+        }
+        .card-header {
+            font-size: 0.82rem !important;
+        }
+        .card-value {
+            font-size: 1.42rem !important;
+        }
+        .card-footer {
+            font-size: 0.66rem !important;
+            flex-wrap: wrap !important;
+        }
+        .banner-main {
+            font-size: 0.94rem !important;
+        }
+        .banner-sub,
+        .rec-box-ok,
+        .rec-box-bad {
+            font-size: 0.72rem !important;
+        }
+        .compact-footer {
+            font-size: 0.68rem !important;
+        }
     }
 </style>
 """, unsafe_allow_html=True)
@@ -357,18 +437,18 @@ def format_waktu_indonesia(ts):
 def buat_svg_gauge(nilai, maks_skala, warna_utama, warna_track):
     rasio = max(0.0, min(float(nilai) / float(maks_skala), 1.0))
     sudut_rad = math.pi * (1.0 - rasio)
-    cx, cy, r = 75, 72, 54
+    cx, cy, r = 64, 60, 46
     x_end = cx + r * math.cos(sudut_rad)
     y_end = cy - r * math.sin(sudut_rad)
-    x_jarum = cx + (r - 12) * math.cos(sudut_rad)
-    y_jarum = cy - (r - 12) * math.sin(sudut_rad)
+    x_jarum = cx + (r - 10) * math.cos(sudut_rad)
+    y_jarum = cy - (r - 10) * math.sin(sudut_rad)
 
     return f"""
-    <svg width="150" height="84" viewBox="0 0 150 84">
-        <path d="M 21 72 A 54 54 0 0 1 129 72" fill="none" stroke="{warna_track}" stroke-width="14" stroke-linecap="round"/>
-        <path d="M 21 72 A 54 54 0 0 1 {x_end:.1f} {y_end:.1f}" fill="none" stroke="{warna_utama}" stroke-width="14" stroke-linecap="round"/>
-        <line x1="{cx}" y1="{cy}" x2="{x_jarum:.1f}" y2="{y_jarum:.1f}" stroke="{warna_utama}" stroke-width="4" stroke-linecap="round"/>
-        <circle cx="{cx}" cy="{cy}" r="5" fill="{warna_utama}"/>
+    <svg width="128" height="68" viewBox="0 0 128 68">
+        <path d="M 18 60 A 46 46 0 0 1 110 60" fill="none" stroke="{warna_track}" stroke-width="12" stroke-linecap="round"/>
+        <path d="M 18 60 A 46 46 0 0 1 {x_end:.1f} {y_end:.1f}" fill="none" stroke="{warna_utama}" stroke-width="12" stroke-linecap="round"/>
+        <line x1="{cx}" y1="{cy}" x2="{x_jarum:.1f}" y2="{y_jarum:.1f}" stroke="{warna_utama}" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="{cx}" cy="{cy}" r="4.5" fill="{warna_utama}"/>
     </svg>
     """
 
@@ -452,7 +532,6 @@ try:
 
     tab_dash, tab_detail, tab_log, tab_menu = st.tabs(["Dashboard", "Detail Parameter", "Log Data", "Pengaturan"])
 
-    # Hanya Tab Dashboard yang auto-refresh agar saat scroll/geser tabel di Tab Log Data tidak terganggu
     interval_dash = "20s" if st.session_state.auto_refresh else None
 
     @st.fragment(run_every=interval_dash)
@@ -464,9 +543,9 @@ try:
 
         col1, col2, col3 = st.columns(3)
 
-        ikon_ec = '<svg width="22" height="22" viewBox="0 0 24 24" fill="#2980b9"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>'
-        ikon_tds = '<svg width="22" height="22" viewBox="0 0 24 24" fill="#27ae60"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>'
-        ikon_turb = '<svg width="22" height="22" viewBox="0 0 24 24" fill="#7d3c98"><circle cx="12" cy="12" r="7"/><circle cx="6" cy="17" r="2"/><circle cx="18" cy="7" r="1.5"/></svg>'
+        ikon_ec = '<svg width="18" height="18" viewBox="0 0 24 24" fill="#2980b9"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>'
+        ikon_tds = '<svg width="18" height="18" viewBox="0 0 24 24" fill="#27ae60"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>'
+        ikon_turb = '<svg width="18" height="18" viewBox="0 0 24 24" fill="#7d3c98"><circle cx="12" cy="12" r="7"/><circle cx="6" cy="17" r="2"/><circle cx="18" cy="7" r="1.5"/></svg>'
 
         with col1:
             render_kartu_sensor(
@@ -565,8 +644,8 @@ try:
                     go.Scatter(
                         x=df_live["Waktu_WIB"], y=df_live["EC"],
                         mode="lines+markers", name="EC",
-                        line=dict(color="#2980b9", width=2.5, shape="spline"),
-                        marker=dict(size=5, color="#2980b9")
+                        line=dict(color="#2980b9", width=2.2, shape="spline"),
+                        marker=dict(size=4, color="#2980b9")
                     ),
                     secondary_y=False
                 )
@@ -574,49 +653,49 @@ try:
                     go.Scatter(
                         x=df_live["Waktu_WIB"], y=df_live["TDS"],
                         mode="lines+markers", name="TDS",
-                        line=dict(color="#27ae60", width=2.5, shape="spline"),
-                        marker=dict(size=5, color="#27ae60")
+                        line=dict(color="#27ae60", width=2.2, shape="spline"),
+                        marker=dict(size=4, color="#27ae60")
                     ),
                     secondary_y=True
                 )
 
                 fig_ec_tds.update_layout(
-                    height=330,
-                    margin=dict(l=65, r=65, t=38, b=50),
+                    height=225,
+                    margin=dict(l=52, r=52, t=26, b=36),
                     plot_bgcolor="white",
                     paper_bgcolor="white",
-                    font=dict(color="#142638", size=12),
+                    font=dict(color="#142638", size=10),
                     legend=dict(
-                        orientation="h", yanchor="bottom", y=1.03, xanchor="center", x=0.5,
-                        font=dict(color="#142638", size=12)
+                        orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5,
+                        font=dict(color="#142638", size=10)
                     ),
                     hovermode="x unified"
                 )
                 fig_ec_tds.update_xaxes(
                     showgrid=False,
                     tickformat="%H:%M:%S<br>%d %b %Y",
-                    nticks=6,
-                    tickfont=dict(color="#142638", size=11),
+                    nticks=5,
+                    tickfont=dict(color="#142638", size=9),
                     automargin=True
                 )
                 fig_ec_tds.update_yaxes(
                     title_text="EC (µS/cm)",
-                    title_font=dict(color="#142638", size=12),
-                    title_standoff=10,
-                    tickfont=dict(color="#142638", size=11),
+                    title_font=dict(color="#142638", size=10),
+                    title_standoff=6,
+                    tickfont=dict(color="#142638", size=9),
                     range=[0, 1200],
-                    dtick=200,
+                    dtick=300,
                     gridcolor="#e2e8f0",
                     automargin=True,
                     secondary_y=False
                 )
                 fig_ec_tds.update_yaxes(
                     title_text="TDS (ppm)",
-                    title_font=dict(color="#142638", size=12),
-                    title_standoff=10,
-                    tickfont=dict(color="#142638", size=11),
+                    title_font=dict(color="#142638", size=10),
+                    title_standoff=6,
+                    tickfont=dict(color="#142638", size=9),
                     range=[0, 600],
-                    dtick=100,
+                    dtick=150,
                     showgrid=False,
                     automargin=True,
                     secondary_y=True
@@ -632,33 +711,33 @@ try:
                     go.Scatter(
                         x=df_live["Waktu_WIB"], y=df_live["Turbidity"],
                         mode="lines+markers", name="Turbidity",
-                        line=dict(color="#7d3c98", width=2.5, shape="spline"),
-                        marker=dict(size=5, color="#7d3c98")
+                        line=dict(color="#7d3c98", width=2.2, shape="spline"),
+                        marker=dict(size=4, color="#7d3c98")
                     )
                 )
                 fig_turb.update_layout(
-                    height=330,
-                    margin=dict(l=60, r=25, t=38, b=50),
+                    height=225,
+                    margin=dict(l=50, r=20, t=26, b=36),
                     plot_bgcolor="white",
                     paper_bgcolor="white",
-                    font=dict(color="#142638", size=12),
+                    font=dict(color="#142638", size=10),
                     showlegend=False,
                     hovermode="x unified"
                 )
                 fig_turb.update_xaxes(
                     showgrid=False,
                     tickformat="%H:%M:%S<br>%d %b %Y",
-                    nticks=6,
-                    tickfont=dict(color="#142638", size=11),
+                    nticks=5,
+                    tickfont=dict(color="#142638", size=9),
                     automargin=True
                 )
                 fig_turb.update_yaxes(
                     title_text="Kekeruhan (NTU)",
-                    title_font=dict(color="#142638", size=12),
-                    title_standoff=10,
-                    tickfont=dict(color="#142638", size=11),
+                    title_font=dict(color="#142638", size=10),
+                    title_standoff=6,
+                    tickfont=dict(color="#142638", size=9),
                     range=[0, 6],
-                    dtick=1,
+                    dtick=2,
                     gridcolor="#e2e8f0",
                     automargin=True
                 )
@@ -776,7 +855,6 @@ try:
         else:
             wadah_filter.empty()
 
-        # Pisahkan kolom Tanggal dan Jam serta ubah nama kolom menjadi Tanggal, Jam, dan Status
         df_urut = df_filtered.sort_values(by="entry_id", ascending=False).reset_index(drop=True)
         df_tampil = pd.DataFrame({
             "entry_id": df_urut["entry_id"].astype(int),
@@ -810,7 +888,7 @@ try:
             df_tampil,
             use_container_width=True,
             hide_index=True,
-            height=520,
+            height=420,
             key="tabel_log_data_utama",
             column_config={
                 "entry_id": st.column_config.NumberColumn("entry_id", width="small", pinned=True),
@@ -873,7 +951,7 @@ except Exception as e:
 
 # Footer Kredit Pembuat Aplikasi
 st.markdown("""
-<div style="text-align: center; margin-top: 28px; padding-top: 12px; border-top: 1px solid #cbd5e1; font-size: 0.85rem; font-weight: 600; color: #475569;">
+<div class="compact-footer">
     Created by Kelompok Capstone A1 2026 — Teknik Geologi FTG Unpad &nbsp;|&nbsp; Sistem Pemantauan Kualitas Air Sumur
 </div>
 """, unsafe_allow_html=True)
