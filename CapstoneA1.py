@@ -14,10 +14,21 @@ from datetime import datetime
 CHANNEL_ID = "3607926"
 READ_API_KEY = "FUM1AGRRH426SGSW"
 
+# Pemetaan Field ThingSpeak
+FIELD_TDS = "field1"
+FIELD_EC = "field2"
+FIELD_TURBIDITY = "field3"
+FIELD_STATUS = "field4"
+FIELD_SUHU = "field5"       # Temperatur (°C)
+FIELD_BATERAI = "field6"    # Baterai (% atau Volt)
+
 # Ambang Batas Aman
 BATAS_EC = 600
 BATAS_TDS = 300
 BATAS_TURBIDITY = 3
+BATAS_SUHU_MIN = 15.0
+BATAS_SUHU_MAX = 35.0
+BATAS_BATERAI_RENDAH = 20.0
 
 # Referensi Nama Bulan & Hari Indonesia
 NAMA_BULAN_LIST = [
@@ -89,25 +100,25 @@ st.markdown("""
     .block-container {
         padding-top: 0.45rem !important;
         padding-bottom: 0.6rem !important;
-        padding-left: 0.9rem !important;
-        padding-right: 0.9rem !important;
+        padding-left: 0.75rem !important;
+        padding-right: 0.75rem !important;
         max-width: 100% !important;
     }
 
     .main-title {
-        font-size: 1.38rem;
+        font-size: 1.25rem;
         font-weight: 800;
         color: #142638 !important;
-        letter-spacing: -0.4px;
-        margin-bottom: 0px;
-        line-height: 1.12;
+        letter-spacing: -0.3px;
+        margin-bottom: 1px;
+        line-height: 1.15;
     }
     .sub-title {
-        font-size: 0.72rem;
+        font-size: 0.68rem;
         font-weight: 600;
         color: #334155 !important;
         margin-bottom: 4px;
-        line-height: 1.15;
+        line-height: 1.18;
     }
 
     /* Navigasi langsung nama saja tanpa lingkaran radio */
@@ -119,7 +130,7 @@ st.markdown("""
         flex-direction: row !important;
         flex-wrap: wrap !important;
         align-items: center !important;
-        gap: 24px !important;
+        gap: 16px !important;
         border-bottom: 1px solid #cbd5e1 !important;
         padding-bottom: 0px !important;
         margin-bottom: 2px !important;
@@ -131,7 +142,7 @@ st.markdown("""
         border: none !important;
         border-bottom: 2.5px solid transparent !important;
         border-radius: 0px !important;
-        padding: 2px 2px 6px 2px !important;
+        padding: 2px 2px 5px 2px !important;
         margin: 0 !important;
         cursor: pointer !important;
     }
@@ -152,7 +163,7 @@ st.markdown("""
         color: #1e293b !important;
         -webkit-text-fill-color: #1e293b !important;
         font-weight: 600 !important;
-        font-size: 0.90rem !important;
+        font-size: 0.84rem !important;
         margin: 0 !important;
         padding: 0 !important;
     }
@@ -167,7 +178,7 @@ st.markdown("""
 
     /* Rapatkan jarak antar blok pada halaman Dashboard */
     .dash-content [data-testid="stVerticalBlock"] {
-        gap: 0.35rem !important;
+        gap: 0.28rem !important;
     }
     .dash-content iframe {
         display: none !important;
@@ -190,21 +201,87 @@ st.markdown("""
         -webkit-text-fill-color: #142638 !important;
     }
 
-    /* Kartu Parameter */
+    /* Pita Mini Status Temperatur & Baterai (Ringkas untuk Potret HP) */
+    .mini-telemetry-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        margin-bottom: 3px;
+    }
+    .mini-pill {
+        background-color: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 5px 8px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+    .mini-pill-left {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    .mini-pill-title {
+        font-size: 0.68rem;
+        font-weight: 800;
+        color: #334155 !important;
+        line-height: 1.1;
+    }
+    .mini-pill-right {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    .mini-pill-val {
+        font-size: 0.88rem;
+        font-weight: 800;
+        color: #142638 !important;
+    }
+    .mini-badge-ok {
+        background-color: #dcfce7;
+        color: #166534 !important;
+        border: 1px solid #bbf7d0;
+        font-size: 0.58rem;
+        font-weight: 800;
+        padding: 1px 5px;
+        border-radius: 999px;
+    }
+    .mini-badge-warn {
+        background-color: #fef3c7;
+        color: #92400e !important;
+        border: 1px solid #fde68a;
+        font-size: 0.58rem;
+        font-weight: 800;
+        padding: 1px 5px;
+        border-radius: 999px;
+    }
+    .mini-badge-bad {
+        background-color: #fee2e2;
+        color: #991b1b !important;
+        border: 1px solid #fecaca;
+        font-size: 0.58rem;
+        font-weight: 800;
+        padding: 1px 5px;
+        border-radius: 999px;
+    }
+
+    /* Kartu Parameter (Ukuran Ringkas Potret HP) */
     .sensor-card {
         background-color: #ffffff;
         border-radius: 10px;
-        padding: 8px 14px;
+        padding: 6px 12px;
         box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
         border: 1px solid #e2e8f0;
-        margin-bottom: 4px;
+        margin-bottom: 3px;
     }
     .card-header {
         display: flex;
         justify-content: space-between;
         align-items: center;
         font-weight: 800;
-        font-size: 0.84rem;
+        font-size: 0.78rem;
         color: #142638 !important;
         margin-bottom: 1px;
     }
@@ -212,19 +289,19 @@ st.markdown("""
         display: flex;
         align-items: center;
         justify-content: space-between;
-        margin: 1px 0 3px 0;
+        margin: 1px 0 2px 0;
     }
     .card-value {
-        font-size: 1.50rem;
+        font-size: 1.32rem;
         font-weight: 800;
         color: #142638 !important;
-        letter-spacing: -0.4px;
-        padding-right: 4px;
+        letter-spacing: -0.3px;
+        padding-right: 2px;
     }
     .card-footer {
         display: flex;
         justify-content: space-between;
-        font-size: 0.68rem;
+        font-size: 0.64rem;
         font-weight: 700;
         color: #334155 !important;
         border-top: 1px solid #f1f5f9;
@@ -238,22 +315,22 @@ st.markdown("""
         background-color: #229954;
         color: #ffffff !important;
         border-radius: 8px;
-        padding: 8px 14px;
+        padding: 7px 10px;
         text-align: center;
         box-shadow: 0 2px 6px rgba(34, 153, 84, 0.2);
-        margin: 2px 0 4px 0;
+        margin: 2px 0 3px 0;
     }
     .status-banner-bad {
         background-color: #c0392b;
         color: #ffffff !important;
         border-radius: 8px;
-        padding: 8px 14px;
+        padding: 7px 10px;
         text-align: center;
         box-shadow: 0 2px 6px rgba(192, 57, 43, 0.2);
-        margin: 2px 0 4px 0;
+        margin: 2px 0 3px 0;
     }
     .banner-main {
-        font-size: 1.02rem;
+        font-size: 0.92rem;
         font-weight: 800;
         color: #ffffff !important;
         -webkit-text-fill-color: #ffffff !important;
@@ -261,22 +338,22 @@ st.markdown("""
         line-height: 1.18;
     }
     .banner-sub {
-        font-size: 0.74rem;
+        font-size: 0.68rem;
         font-weight: 500;
         color: #ffffff !important;
         -webkit-text-fill-color: #ffffff !important;
         opacity: 0.95;
-        margin-top: 1px;
+        margin-top: 2px;
         line-height: 1.18;
     }
     .rec-row {
         display: flex;
         align-items: center;
-        gap: 8px;
-        margin-bottom: 4px;
+        gap: 6px;
+        margin-bottom: 3px;
     }
     .rec-arrow {
-        font-size: 1.15rem;
+        font-size: 1.05rem;
         font-weight: 800;
         color: #229954 !important;
         line-height: 1;
@@ -287,11 +364,11 @@ st.markdown("""
         color: #ffffff !important;
         -webkit-text-fill-color: #ffffff !important;
         border-radius: 6px;
-        padding: 6px 12px;
-        font-size: 0.74rem;
+        padding: 6px 10px;
+        font-size: 0.68rem;
         font-weight: 700;
         letter-spacing: 0.1px;
-        line-height: 1.2;
+        line-height: 1.22;
     }
     .rec-box-bad {
         flex: 1;
@@ -299,11 +376,11 @@ st.markdown("""
         color: #ffffff !important;
         -webkit-text-fill-color: #ffffff !important;
         border-radius: 6px;
-        padding: 6px 12px;
-        font-size: 0.74rem;
+        padding: 6px 10px;
+        font-size: 0.68rem;
         font-weight: 700;
         letter-spacing: 0.1px;
-        line-height: 1.2;
+        line-height: 1.22;
     }
 
     /* Kartu Putih untuk Grafik */
@@ -316,7 +393,7 @@ st.markdown("""
         margin-bottom: 10px !important;
     }
     .chart-title {
-        font-size: 0.86rem;
+        font-size: 0.84rem;
         font-weight: 800;
         color: #142638 !important;
         margin-bottom: 2px;
@@ -328,7 +405,7 @@ st.markdown("""
         margin-top: 6px;
         padding-top: 4px;
         border-top: 1px solid #cbd5e1;
-        font-size: 0.70rem;
+        font-size: 0.66rem;
         font-weight: 600;
         color: #475569;
         line-height: 1.2;
@@ -370,6 +447,17 @@ def ubah_mode_dari_sidebar():
 # ==========================================
 # 4. FUNGSI PENARIKAN DATA THINGSPEAK
 # ==========================================
+def konversi_baterai_persen(nilai_raw):
+    if pd.isna(nilai_raw):
+        return float("nan")
+    val = float(nilai_raw)
+    if val <= 0:
+        return 0.0
+    if val <= 5.0:
+        persen = ((val - 3.0) / (4.2 - 3.0)) * 100.0
+        return max(0.0, min(100.0, persen))
+    return max(0.0, min(100.0, val))
+
 @st.cache_data(ttl=15)
 def ambil_data_thingspeak(channel_id, api_key, results):
     url = f"https://api.thingspeak.com/channels/{channel_id}/feeds.json?results={results}&status=true"
@@ -387,10 +475,22 @@ def ambil_data_thingspeak(channel_id, api_key, results):
 
     df = pd.DataFrame(feeds)
     df["Waktu_WIB"] = pd.to_datetime(df["created_at"]).dt.tz_convert("Asia/Jakarta")
-    df["TDS"] = pd.to_numeric(df.get("field1", 0.0), errors="coerce").fillna(0.0)
-    df["EC"] = pd.to_numeric(df.get("field2", 0.0), errors="coerce").fillna(0.0)
-    df["Turbidity"] = pd.to_numeric(df.get("field3", 0.0), errors="coerce").fillna(0.0)
-    df["Kode_Status"] = pd.to_numeric(df.get("field4", 0), errors="coerce").fillna(0).astype(int)
+    df["TDS"] = pd.to_numeric(df.get(FIELD_TDS, 0.0), errors="coerce").fillna(0.0)
+    df["EC"] = pd.to_numeric(df.get(FIELD_EC, 0.0), errors="coerce").fillna(0.0)
+    df["Turbidity"] = pd.to_numeric(df.get(FIELD_TURBIDITY, 0.0), errors="coerce").fillna(0.0)
+    df["Kode_Status"] = pd.to_numeric(df.get(FIELD_STATUS, 0), errors="coerce").fillna(0).astype(int)
+
+    if FIELD_SUHU in df.columns:
+        df["Suhu"] = pd.to_numeric(df[FIELD_SUHU], errors="coerce").astype(float)
+    else:
+        df["Suhu"] = float("nan")
+
+    if FIELD_BATERAI in df.columns:
+        df["Baterai_Raw"] = pd.to_numeric(df[FIELD_BATERAI], errors="coerce").astype(float)
+        df["Baterai"] = df["Baterai_Raw"].apply(konversi_baterai_persen).astype(float)
+    else:
+        df["Baterai_Raw"] = float("nan")
+        df["Baterai"] = float("nan")
 
     status_bawaan = df["Kode_Status"].apply(
         lambda x: "AMAN - Memenuhi baku mutu" if x == 0 else "TIDAK AMAN - Melewati ambang batas"
@@ -424,21 +524,101 @@ def format_jam_indonesia(ts):
 def format_waktu_indonesia(ts):
     return f"{format_tanggal_indonesia(ts)} {format_jam_indonesia(ts)}"
 
+def render_pita_suhu_baterai(suhu_val, baterai_val, baterai_raw):
+    if pd.isna(suhu_val):
+        teks_suhu = "-- °C"
+        badge_suhu = "MENUNGGU"
+        kelas_suhu = "mini-badge-warn"
+        warna_suhu = "#64748b"
+    else:
+        suhu_f = float(suhu_val)
+        teks_suhu = f"{suhu_f:.1f} °C"
+        if BATAS_SUHU_MIN <= suhu_f <= BATAS_SUHU_MAX:
+            badge_suhu = "NORMAL"
+            kelas_suhu = "mini-badge-ok"
+            warna_suhu = "#0284c7"
+        else:
+            badge_suhu = "TINGGI" if suhu_f > BATAS_SUHU_MAX else "RENDAH"
+            kelas_suhu = "mini-badge-warn"
+            warna_suhu = "#d97706"
+
+    if pd.isna(baterai_val):
+        teks_bat = "-- %"
+        badge_bat = "MENUNGGU"
+        kelas_bat = "mini-badge-warn"
+        warna_bat = "#64748b"
+        lebar_isi = 0
+    else:
+        bat_f = float(baterai_val)
+        info_volt = f" ({float(baterai_raw):.2f}V)" if (pd.notna(baterai_raw) and float(baterai_raw) <= 5.0) else ""
+        teks_bat = f"{bat_f:.0f}%{info_volt}"
+        lebar_isi = max(1, int((bat_f / 100.0) * 14))
+        if bat_f > 50:
+            badge_bat = "BAIK"
+            kelas_bat = "mini-badge-ok"
+            warna_bat = "#16a34a"
+        elif bat_f > BATAS_BATERAI_RENDAH:
+            badge_bat = "CUKUP"
+            kelas_bat = "mini-badge-warn"
+            warna_bat = "#d97706"
+        else:
+            badge_bat = "LEMAH"
+            kelas_bat = "mini-badge-bad"
+            warna_bat = "#dc2626"
+
+    ikon_suhu = f"""
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{warna_suhu}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/>
+    </svg>
+    """
+    ikon_baterai = f"""
+    <svg width="16" height="12" viewBox="0 0 24 16" fill="none">
+        <rect x="1" y="2" width="18" height="12" rx="2.5" stroke="{warna_bat}" stroke-width="2"/>
+        <rect x="3" y="4" width="{lebar_isi}" height="8" rx="1" fill="{warna_bat}"/>
+        <path d="M21 6V10" stroke="{warna_bat}" stroke-width="2.2" stroke-linecap="round"/>
+    </svg>
+    """
+
+    st.markdown(f"""
+    <div class="mini-telemetry-row">
+        <div class="mini-pill">
+            <div class="mini-pill-left">
+                {ikon_suhu}
+                <span class="mini-pill-title">TEMPERATUR</span>
+            </div>
+            <div class="mini-pill-right">
+                <span class="mini-pill-val">{teks_suhu}</span>
+                <span class="{kelas_suhu}">{badge_suhu}</span>
+            </div>
+        </div>
+        <div class="mini-pill">
+            <div class="mini-pill-left">
+                {ikon_baterai}
+                <span class="mini-pill-title">BATERAI</span>
+            </div>
+            <div class="mini-pill-right">
+                <span class="mini-pill-val">{teks_bat}</span>
+                <span class="{kelas_bat}">{badge_bat}</span>
+            </div>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
 def buat_svg_gauge(nilai, maks_skala, warna_utama, warna_track):
     rasio = max(0.0, min(float(nilai) / float(maks_skala), 1.0))
     sudut_rad = math.pi * (1.0 - rasio)
-    cx, cy, r = 56, 52, 40
+    cx, cy, r = 48, 44, 34
     x_end = cx + r * math.cos(sudut_rad)
     y_end = cy - r * math.sin(sudut_rad)
-    x_jarum = cx + (r - 8) * math.cos(sudut_rad)
-    y_jarum = cy - (r - 8) * math.sin(sudut_rad)
+    x_jarum = cx + (r - 7) * math.cos(sudut_rad)
+    y_jarum = cy - (r - 7) * math.sin(sudut_rad)
 
     return f"""
-    <svg width="112" height="58" viewBox="0 0 112 58">
-        <path d="M 16 52 A 40 40 0 0 1 96 52" fill="none" stroke="{warna_track}" stroke-width="10" stroke-linecap="round"/>
-        <path d="M 16 52 A 40 40 0 0 1 {x_end:.1f} {y_end:.1f}" fill="none" stroke="{warna_utama}" stroke-width="10" stroke-linecap="round"/>
-        <line x1="{cx}" y1="{cy}" x2="{x_jarum:.1f}" y2="{y_jarum:.1f}" stroke="{warna_utama}" stroke-width="3" stroke-linecap="round"/>
-        <circle cx="{cx}" cy="{cy}" r="4" fill="{warna_utama}"/>
+    <svg width="96" height="50" viewBox="0 0 96 50">
+        <path d="M 14 44 A 34 34 0 0 1 82 44" fill="none" stroke="{warna_track}" stroke-width="9" stroke-linecap="round"/>
+        <path d="M 14 44 A 34 34 0 0 1 {x_end:.1f} {y_end:.1f}" fill="none" stroke="{warna_utama}" stroke-width="9" stroke-linecap="round"/>
+        <line x1="{cx}" y1="{cy}" x2="{x_jarum:.1f}" y2="{y_jarum:.1f}" stroke="{warna_utama}" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="{cx}" cy="{cy}" r="3.5" fill="{warna_utama}"/>
     </svg>
     """
 
@@ -684,25 +864,6 @@ try:
     """, height=0)
 
     if halaman == "Dashboard":
-        # Kunci scroll hanya saat berada di halaman Dashboard & naikkan posisi konten
-        st.markdown("""
-        <style>
-            html, body, #root, .stApp,
-            [data-testid="stAppViewContainer"],
-            [data-testid="stMain"],
-            [data-testid="stMainBlockContainer"],
-            section.main {
-                height: 100vh !important;
-                max-height: 100vh !important;
-                min-height: 100vh !important;
-                overflow: hidden !important;
-            }
-            [data-testid="stMainBlockContainer"] {
-                padding-top: 0.35rem !important;
-            }
-        </style>
-        """, unsafe_allow_html=True)
-
         interval_dash = "20s" if st.session_state.auto_refresh else None
 
         @st.fragment(run_every=interval_dash)
@@ -713,13 +874,21 @@ try:
             if df_live.empty:
                 st.markdown('</div>', unsafe_allow_html=True)
                 return
+
             terbaru_live = df_live.iloc[-1]
+
+            # Pita Status Temperatur (Suhu) dan Baterai (2 Kolom Sejajar Ringkas untuk Potret HP)
+            render_pita_suhu_baterai(
+                terbaru_live["Suhu"],
+                terbaru_live["Baterai"],
+                terbaru_live["Baterai_Raw"]
+            )
 
             col1, col2, col3 = st.columns(3)
 
-            ikon_ec = '<svg width="16" height="16" viewBox="0 0 24 24" fill="#2980b9"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>'
-            ikon_tds = '<svg width="16" height="16" viewBox="0 0 24 24" fill="#27ae60"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>'
-            ikon_turb = '<svg width="16" height="16" viewBox="0 0 24 24" fill="#7d3c98"><circle cx="12" cy="12" r="7"/><circle cx="6" cy="17" r="2"/><circle cx="18" cy="7" r="1.5"/></svg>'
+            ikon_ec = '<svg width="15" height="15" viewBox="0 0 24 24" fill="#2980b9"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>'
+            ikon_tds = '<svg width="15" height="15" viewBox="0 0 24 24" fill="#27ae60"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>'
+            ikon_turb = '<svg width="15" height="15" viewBox="0 0 24 24" fill="#7d3c98"><circle cx="12" cy="12" r="7"/><circle cx="6" cy="17" r="2"/><circle cx="18" cy="7" r="1.5"/></svg>'
 
             with col1:
                 render_kartu_sensor(
@@ -810,14 +979,53 @@ try:
 
     elif halaman == "Detail Parameter":
         st.subheader(f"Ringkasan Statistik Pengukuran ({len(df):,} Data)")
+        suhu_valid = pd.to_numeric(df["Suhu"], errors="coerce").dropna()
+        bat_valid = pd.to_numeric(df["Baterai"], errors="coerce").dropna()
+
         stat_df = pd.DataFrame({
-            "Parameter": ["Daya Hantar Listrik (EC)", "Total Padatan Terlarut (TDS)", "Kekeruhan (Turbidity)"],
-            "Satuan": ["µS/cm", "ppm", "NTU"],
-            "Nilai Terkini": [round(terbaru["EC"], 2), round(terbaru["TDS"], 2), round(terbaru["Turbidity"], 2)],
-            "Rata-rata": [round(df["EC"].mean(), 2), round(df["TDS"].mean(), 2), round(df["Turbidity"].mean(), 2)],
-            "Minimum": [round(df["EC"].min(), 2), round(df["TDS"].min(), 2), round(df["Turbidity"].min(), 2)],
-            "Maksimum": [round(df["EC"].max(), 2), round(df["TDS"].max(), 2), round(df["Turbidity"].max(), 2)],
-            "Batas Permenkes": [f"≤ {BATAS_EC} µS/cm", f"≤ {BATAS_TDS} ppm", f"≤ {BATAS_TURBIDITY} NTU"]
+            "Parameter": [
+                "Daya Hantar Listrik (EC)",
+                "Total Padatan Terlarut (TDS)",
+                "Kekeruhan (Turbidity)",
+                "Temperatur Air (Suhu)",
+                "Status Baterai Perangkat"
+            ],
+            "Satuan": ["µS/cm", "ppm", "NTU", "°C", "%"],
+            "Nilai Terkini": [
+                round(terbaru["EC"], 2),
+                round(terbaru["TDS"], 2),
+                round(terbaru["Turbidity"], 2),
+                round(float(terbaru["Suhu"]), 2) if pd.notna(terbaru["Suhu"]) else None,
+                round(float(terbaru["Baterai"]), 1) if pd.notna(terbaru["Baterai"]) else None
+            ],
+            "Rata-rata": [
+                round(df["EC"].mean(), 2),
+                round(df["TDS"].mean(), 2),
+                round(df["Turbidity"].mean(), 2),
+                round(suhu_valid.mean(), 2) if not suhu_valid.empty else None,
+                round(bat_valid.mean(), 1) if not bat_valid.empty else None
+            ],
+            "Minimum": [
+                round(df["EC"].min(), 2),
+                round(df["TDS"].min(), 2),
+                round(df["Turbidity"].min(), 2),
+                round(suhu_valid.min(), 2) if not suhu_valid.empty else None,
+                round(bat_valid.min(), 1) if not bat_valid.empty else None
+            ],
+            "Maksimum": [
+                round(df["EC"].max(), 2),
+                round(df["TDS"].max(), 2),
+                round(df["Turbidity"].max(), 2),
+                round(suhu_valid.max(), 2) if not suhu_valid.empty else None,
+                round(bat_valid.max(), 1) if not bat_valid.empty else None
+            ],
+            "Batas Permenkes": [
+                f"≤ {BATAS_EC} µS/cm",
+                f"≤ {BATAS_TDS} ppm",
+                f"≤ {BATAS_TURBIDITY} NTU",
+                f"{BATAS_SUHU_MIN:.0f}–{BATAS_SUHU_MAX:.0f} °C",
+                f"> {BATAS_BATERAI_RENDAH:.0f}%"
+            ]
         })
         st.dataframe(stat_df, use_container_width=True, hide_index=True)
 
@@ -836,7 +1044,6 @@ try:
             key="chk_filter_waktu"
         )
         df_filtered = df.copy()
-
         wadah_filter = st.empty()
 
         if aktifkan_filter_waktu:
@@ -930,6 +1137,8 @@ try:
             "EC": df_urut["EC"].astype(float),
             "TDS": df_urut["TDS"].astype(float),
             "Turbidity": df_urut["Turbidity"].astype(float),
+            "Suhu (°C)": pd.to_numeric(df_urut["Suhu"], errors="coerce"),
+            "Baterai (%)": pd.to_numeric(df_urut["Baterai"], errors="coerce"),
             "Status": df_urut["Status_Teks"].astype(str)
         })
 
@@ -964,6 +1173,8 @@ try:
                 "EC": st.column_config.NumberColumn("EC", width="small", format="%.2f"),
                 "TDS": st.column_config.NumberColumn("TDS", width="small", format="%.2f"),
                 "Turbidity": st.column_config.NumberColumn("Turbidity", width="small", format="%.2f"),
+                "Suhu (°C)": st.column_config.NumberColumn("Suhu (°C)", width="small", format="%.1f"),
+                "Baterai (%)": st.column_config.NumberColumn("Baterai (%)", width="small", format="%.0f%%"),
                 "Status": st.column_config.TextColumn("Status", width="large"),
             }
         )
