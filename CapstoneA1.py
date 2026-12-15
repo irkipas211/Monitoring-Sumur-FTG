@@ -432,3 +432,21 @@ def aktifkan_semua_data():
     st.cache_data.clear()
 
 def ubah_mode
+def aktifkan_semua_data():
+    st.session_state.tampilkan_semua = True
+    st.session_state.radio_mode_data = "Tampilkan Seluruh Data Log (Maks. 8000)"
+    st.cache_data.clear()
+
+def ubah_mode_dari_radio():
+    pilihan = st.session_state.radio_mode_data
+    st.session_state.tampilkan_semua = (pilihan == "Tampilkan Seluruh Data Log (Maks. 8000)")
+    st.cache_data.clear()
+
+def ubah_mode_dari_sidebar():
+    st.session_state.tampilkan_semua = st.session_state.sb_semua
+    st.session_state.radio_mode_data = (
+        "Tampilkan Seluruh Data Log (Maks. 8000)"
+        if st.session_state.tampilkan_semua
+        else "Batasi Jumlah Data Terbaru (Slider)"
+    )
+    st.cache_data.clear()
