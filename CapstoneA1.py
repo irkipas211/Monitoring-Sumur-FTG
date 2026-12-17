@@ -18,8 +18,8 @@ READ_API_KEY = "FUM1AGRRH426SGSW"
 FIELD_TDS = "field1"
 FIELD_EC = "field2"
 FIELD_TURBIDITY = "field3"
-FIELD_STATUS = "field4"
-FIELD_SUHU = "field5"       # Temperatur (°C)
+FIELD_SUHU = "field4"       # Temperatur (°C)
+FIELD_STATUS = "field5"     # Kode Status
 FIELD_BATERAI = "field6"    # Baterai (% atau Volt)
 
 # Ambang Batas Aman
@@ -436,11 +436,13 @@ def konversi_baterai_persen(nilai_raw):
     if pd.isna(nilai_raw):
         return float("nan")
     val = float(nilai_raw)
-    if val <= 0:
-        return 0.0
+    # Nilai <= 5.0 diasumsikan sebagai tegangan sel Li-ion/LiFePO4 (3.0V - 4.2V)
     if val <= 5.0:
+        if val <= 0.0:
+            return float("nan")
         persen = ((val - 3.0) / (4.2 - 3.0)) * 100.0
         return max(0.0, min(100.0, persen))
+    # Nilai > 5.0 diasumsikan sebagai persentase baterai (0 - 100%)
     return max(0.0, min(100.0, val))
 
 @st.cache_data(ttl=15)
@@ -551,7 +553,7 @@ def render_pita_suhu_baterai(suhu_val, baterai_val, baterai_raw):
             kelas_bat = "mini-badge-bad"
             warna_bat = "#dc2626"
 
-    # TANPA spasi di awal baris HTML agar tidak terbaca sebagai code block oleh Markdown!
+    # TANPA spasi di awal baris HTML agar tidak terbaca sebagai code block oleh Markdown
     ikon_suhu = f'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{warna_suhu}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>'
     ikon_baterai = f'<svg width="16" height="12" viewBox="0 0 24 16" fill="none"><rect x="1" y="2" width="18" height="12" rx="2.5" stroke="{warna_bat}" stroke-width="2"/><rect x="3" y="4" width="{lebar_isi}" height="8" rx="1" fill="{warna_bat}"/><path d="M21 6V10" stroke="{warna_bat}" stroke-width="2.2" stroke-linecap="round"/></svg>'
 
