@@ -26,8 +26,8 @@ FIELD_BATERAI = "field6"    # Baterai (% atau Volt)
 BATAS_EC = 600
 BATAS_TDS = 300
 BATAS_TURBIDITY = 3
-BATAS_SUHU_MIN = 15.0
-BATAS_SUHU_MAX = 35.0
+TOLERANSI_SUHU_UDARA = 3.0        # Batas suhu air = suhu udara + 3 °C
+DEFAULT_SUHU_UDARA = 25.0         # Nilai awal suhu udara (°C) bila belum diubah user
 BATAS_BATERAI_RENDAH = 20.0
 
 # Referensi Nama Bulan & Hari Indonesia
@@ -409,6 +409,8 @@ if "auto_refresh" not in st.session_state:
     st.session_state.auto_refresh = True
 if "halaman_aktif" not in st.session_state:
     st.session_state.halaman_aktif = "Dashboard"
+if "suhu_udara" not in st.session_state:
+    st.session_state.suhu_udara = DEFAULT_SUHU_UDARA
 
 def aktifkan_semua_data():
     st.session_state.tampilkan_semua = True
@@ -429,6 +431,24 @@ def ubah_mode_dari_sidebar():
     )
     st.cache_data.clear()
 
+def hitung_batas_suhu_maks(suhu_udara):
+    return float(suhu_udara) + TOLERANSI_SUHU_UDARA
+
+def evaluasi_status_baris(row, batas_suhu_maks):
+    pelanggaran = []
+    if row["EC"] > BATAS_EC:
+        pelanggaran.append(f"EC ({row['EC']:.0f} > {BATAS_EC} µS/cm)")
+    if row["TDS"] > BATAS_TDS:
+        pelanggaran.append(f"TDS ({row['TDS']:.0f} > {BATAS_TDS} ppm)")
+    if row["Turbidity"] > BATAS_TURBIDITY:
+        pelanggaran.append(f"Turbidity ({row['Turbidity']:.1f} > {BATAS_TURBIDITY} NTU)")
+    if pd.notna(row["Suhu"]) and row["Suhu"] > batas_suhu_maks:
+        pelanggaran.append(f"Suhu ({row['Suhu']:.1f} > {batas_suhu_maks:.1f} °C)")
+
+    if not pelanggaran:
+        return "AMAN - Memenuhi baku mutu"
+    return "TIDAK AMAN - " + ", ".join(pelanggaran)
+
 # ==========================================
 # 4. FUNGSI PENARIKAN DATA THINGSPEAK
 # ==========================================
@@ -436,13 +456,11 @@ def konversi_baterai_persen(nilai_raw):
     if pd.isna(nilai_raw):
         return float("nan")
     val = float(nilai_raw)
-    # Nilai <= 5.0 diasumsikan sebagai tegangan sel Li-ion/LiFePO4 (3.0V - 4.2V)
     if val <= 5.0:
         if val <= 0.0:
             return float("nan")
         persen = ((val - 3.0) / (4.2 - 3.0)) * 100.0
         return max(0.0, min(100.0, persen))
-    # Nilai > 5.0 diasumsikan sebagai persentase baterai (0 - 100%)
     return max(0.0, min(100.0, val))
 
 @st.cache_data(ttl=15)
@@ -479,14 +497,6 @@ def ambil_data_thingspeak(channel_id, api_key, results):
         df["Baterai_Raw"] = float("nan")
         df["Baterai"] = float("nan")
 
-    status_bawaan = df["Kode_Status"].apply(
-        lambda x: "AMAN - Memenuhi baku mutu" if x == 0 else "TIDAK AMAN - Melewati ambang batas"
-    )
-    if "status" in df.columns:
-        df["Status_Teks"] = df["status"].replace("", pd.NA).fillna(status_bawaan)
-    else:
-        df["Status_Teks"] = status_bawaan
-
     return df, total_channel
 
 # ==========================================
@@ -511,7 +521,7 @@ def format_jam_indonesia(ts):
 def format_waktu_indonesia(ts):
     return f"{format_tanggal_indonesia(ts)} {format_jam_indonesia(ts)}"
 
-def render_pita_suhu_baterai(suhu_val, baterai_val, baterai_raw):
+def render_pita_suhu_baterai(suhu_val, baterai_val, baterai_raw, batas_suhu_maks):
     if pd.isna(suhu_val):
         teks_suhu = "-- °C"
         badge_suhu = "MENUNGGU"
@@ -520,14 +530,14 @@ def render_pita_suhu_baterai(suhu_val, baterai_val, baterai_raw):
     else:
         suhu_f = float(suhu_val)
         teks_suhu = f"{suhu_f:.1f} °C"
-        if BATAS_SUHU_MIN <= suhu_f <= BATAS_SUHU_MAX:
+        if suhu_f <= batas_suhu_maks:
             badge_suhu = "NORMAL"
             kelas_suhu = "mini-badge-ok"
             warna_suhu = "#0284c7"
         else:
-            badge_suhu = "TINGGI" if suhu_f > BATAS_SUHU_MAX else "RENDAH"
-            kelas_suhu = "mini-badge-warn"
-            warna_suhu = "#d97706"
+            badge_suhu = "TINGGI"
+            kelas_suhu = "mini-badge-bad"
+            warna_suhu = "#dc2626"
 
     if pd.isna(baterai_val):
         teks_bat = "-- %"
@@ -553,13 +563,12 @@ def render_pita_suhu_baterai(suhu_val, baterai_val, baterai_raw):
             kelas_bat = "mini-badge-bad"
             warna_bat = "#dc2626"
 
-    # TANPA spasi di awal baris HTML agar tidak terbaca sebagai code block oleh Markdown
     ikon_suhu = f'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{warna_suhu}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>'
     ikon_baterai = f'<svg width="16" height="12" viewBox="0 0 24 16" fill="none"><rect x="1" y="2" width="18" height="12" rx="2.5" stroke="{warna_bat}" stroke-width="2"/><rect x="3" y="4" width="{lebar_isi}" height="8" rx="1" fill="{warna_bat}"/><path d="M21 6V10" stroke="{warna_bat}" stroke-width="2.2" stroke-linecap="round"/></svg>'
 
     html_pita = f"""<div class="mini-telemetry-row">
 <div class="mini-pill">
-<div class="mini-pill-left">{ikon_suhu}<span class="mini-pill-title">TEMPERATUR</span></div>
+<div class="mini-pill-left">{ikon_suhu}<span class="mini-pill-title">TEMPERATUR (≤ {batas_suhu_maks:.1f}°C)</span></div>
 <div class="mini-pill-right"><span class="mini-pill-val">{teks_suhu}</span><span class="{kelas_suhu}">{badge_suhu}</span></div>
 </div>
 <div class="mini-pill">
@@ -727,6 +736,16 @@ def render_grafik_tren(df_chart, tinggi_chart=250):
 # ==========================================
 with st.sidebar:
     st.header("⚙️ Pengaturan Dashboard")
+    st.session_state.suhu_udara = st.number_input(
+        "Suhu Udara Acuan (°C)",
+        min_value=0.0,
+        max_value=60.0,
+        value=float(st.session_state.suhu_udara),
+        step=0.5,
+        key="sb_suhu_udara",
+        help="Batas suhu air Permenkes dihitung sebagai Suhu Udara + 3 °C"
+    )
+    st.caption(f"Batas suhu air aktif: ≤ {hitung_batas_suhu_maks(st.session_state.suhu_udara):.1f} °C")
     st.checkbox(
         "Tampilkan Seluruh Data Log (Maks. 8000)",
         value=st.session_state.tampilkan_semua,
@@ -755,6 +774,7 @@ with st.sidebar:
 # 7. PENARIKAN DATA & RENDER UTAMA
 # ==========================================
 jumlah_tarik = 8000 if st.session_state.tampilkan_semua else st.session_state.jumlah_tampil
+batas_suhu_maks = hitung_batas_suhu_maks(st.session_state.suhu_udara)
 
 try:
     df, total_entri_channel = ambil_data_thingspeak(CHANNEL_ID, READ_API_KEY, jumlah_tarik)
@@ -762,6 +782,8 @@ try:
     if df.empty:
         st.warning("Belum ada data di ThingSpeak Channel 3607926.")
         st.stop()
+
+    df["Status_Teks"] = df.apply(lambda r: evaluasi_status_baris(r, batas_suhu_maks), axis=1)
 
     terbaru = df.iloc[-1]
     dt_wib = terbaru["Waktu_WIB"]
@@ -834,13 +856,15 @@ try:
                 st.markdown('</div>', unsafe_allow_html=True)
                 return
 
+            batas_suhu_live = hitung_batas_suhu_maks(st.session_state.suhu_udara)
+            df_live["Status_Teks"] = df_live.apply(lambda r: evaluasi_status_baris(r, batas_suhu_live), axis=1)
             terbaru_live = df_live.iloc[-1]
 
-            # Pita Status Temperatur (Suhu) dan Baterai (2 Kolom Sejajar Ringkas untuk Potret HP)
             render_pita_suhu_baterai(
                 terbaru_live["Suhu"],
                 terbaru_live["Baterai"],
-                terbaru_live["Baterai_Raw"]
+                terbaru_live["Baterai_Raw"],
+                batas_suhu_live
             )
 
             col1, col2, col3 = st.columns(3)
@@ -888,7 +912,13 @@ try:
                     warna_track="#ebdef0"
                 )
 
-            semua_aman = (terbaru_live["EC"] <= BATAS_EC) and (terbaru_live["TDS"] <= BATAS_TDS) and (terbaru_live["Turbidity"] <= BATAS_TURBIDITY)
+            suhu_aman = pd.isna(terbaru_live["Suhu"]) or (float(terbaru_live["Suhu"]) <= batas_suhu_live)
+            semua_aman = (
+                (terbaru_live["EC"] <= BATAS_EC)
+                and (terbaru_live["TDS"] <= BATAS_TDS)
+                and (terbaru_live["Turbidity"] <= BATAS_TURBIDITY)
+                and suhu_aman
+            )
 
             if semua_aman:
                 st.markdown("""<div class="status-banner-ok">
@@ -974,7 +1004,7 @@ if (window.parent && window.parent.AndroidAlarmBridge) {
                 f"≤ {BATAS_EC} µS/cm",
                 f"≤ {BATAS_TDS} ppm",
                 f"≤ {BATAS_TURBIDITY} NTU",
-                f"{BATAS_SUHU_MIN:.0f}–{BATAS_SUHU_MAX:.0f} °C",
+                f"≤ {batas_suhu_maks:.1f} °C (Suhu udara {st.session_state.suhu_udara:.1f} + 3)",
                 f"> {BATAS_BATERAI_RENDAH:.0f}%"
             ]
         })
@@ -1133,6 +1163,19 @@ if (window.parent && window.parent.AndroidAlarmBridge) {
     elif halaman == "Pengaturan":
         st.subheader("Kontrol Pembaruan & Jumlah Data Historis")
         st.info(f"Terhubung ke ThingSpeak Channel ID: **{CHANNEL_ID}** | Total rekaman historis di server: **{total_entri_channel:,} titik**.")
+
+        st.session_state.suhu_udara = st.number_input(
+            "Suhu Udara Acuan (°C) — Batas Permenkes Suhu Air = Suhu Udara + 3 °C:",
+            min_value=0.0,
+            max_value=60.0,
+            value=float(st.session_state.suhu_udara),
+            step=0.5,
+            key="input_suhu_udara_pengaturan"
+        )
+        st.caption(
+            f"Ambang batas suhu air aktif: **≤ {batas_suhu_maks:.1f} °C** "
+            f"({st.session_state.suhu_udara:.1f} °C + {TOLERANSI_SUHU_UDARA:.1f} °C)."
+        )
 
         opsi_radio = ["Batasi Jumlah Data Terbaru (Slider)", "Tampilkan Seluruh Data Log (Maks. 8000)"]
         if "radio_mode_data" not in st.session_state:
