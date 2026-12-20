@@ -616,7 +616,43 @@ def render_kartu_sensor(judul, ikon_svg, nilai_str, nilai_angka, maks_skala, bat
 </div>"""
     st.markdown(html_kartu, unsafe_allow_html=True)
 
+def _siapkan_sumbu_x_berurutan(df_chart):
+    if df_chart.empty:
+        return pd.DataFrame(), [], ([], [], [])
+
+    df_s = df_chart.copy()
+    df_s["Waktu_WIB"] = pd.to_datetime(df_s["Waktu_WIB"], errors="coerce")
+    if "entry_id" in df_s.columns:
+        df_s["_ord"] = pd.to_numeric(df_s["entry_id"], errors="coerce")
+        df_s = df_s.sort_values(["_ord", "Waktu_WIB"], na_position="last").reset_index(drop=True)
+    else:
+        df_s = df_s.sort_values("Waktu_WIB", na_position="last").reset_index(drop=True)
+
+    n = len(df_s)
+    x_idx = list(range(1, n + 1))
+    step = max(1, n // 6)
+    tick_vals = [x_idx[i] for i in range(0, n, step)]
+    if x_idx[-1] not in tick_vals:
+        tick_vals.append(x_idx[-1])
+
+    tick_text = [
+        df_s.loc[v - 1, "Waktu_WIB"].strftime("%H:%M<br>%d %b")
+        if pd.notna(df_s.loc[v - 1, "Waktu_WIB"]) else f"#{v}"
+        for v in tick_vals
+    ]
+    hover_waktu = [
+        df_s.loc[v - 1, "Waktu_WIB"].strftime("%d %b %Y %H:%M:%S WIB")
+        if pd.notna(df_s.loc[v - 1, "Waktu_WIB"]) else "-"
+        for v in x_idx
+    ]
+    return df_s, x_idx, (tick_vals, tick_text, hover_waktu)
+
 def render_grafik_tren(df_chart, tinggi_chart=250):
+    df_s, x_idx, (tick_vals, tick_text, hover_waktu) = _siapkan_sumbu_x_berurutan(df_chart)
+    if df_s.empty:
+        st.info("Tidak ada data untuk ditampilkan pada grafik.")
+        return
+
     g_kiri, g_kanan = st.columns(2)
 
     with g_kiri:
@@ -629,106 +665,78 @@ def render_grafik_tren(df_chart, tinggi_chart=250):
 
             fig_ec_tds.add_trace(
                 go.Scatter(
-                    x=df_chart["Waktu_WIB"], y=df_chart["EC"],
+                    x=x_idx, y=df_s["EC"], customdata=hover_waktu,
                     mode="lines+markers", name="EC",
-                    line=dict(color="#2980b9", width=2.2, shape="spline"),
-                    marker=dict(size=4, color="#2980b9")
+                    line=dict(color="#2980b9", width=2.0, shape="linear"),
+                    marker=dict(size=4.5, color="#2980b9"),
+                    hovertemplate="%{customdata}<br><b>EC</b>: %{y:.2f} µS/cm<extra></extra>"
                 ),
                 secondary_y=False
             )
             fig_ec_tds.add_trace(
                 go.Scatter(
-                    x=df_chart["Waktu_WIB"], y=df_chart["TDS"],
+                    x=x_idx, y=df_s["TDS"], customdata=hover_waktu,
                     mode="lines+markers", name="TDS",
-                    line=dict(color="#27ae60", width=2.2, shape="spline"),
-                    marker=dict(size=4, color="#27ae60")
+                    line=dict(color="#27ae60", width=2.0, shape="linear"),
+                    marker=dict(size=4.5, color="#27ae60"),
+                    hovertemplate="%{customdata}<br><b>TDS</b>: %{y:.2f} ppm<extra></extra>"
                 ),
                 secondary_y=True
             )
 
             fig_ec_tds.update_layout(
                 height=tinggi_chart,
-                margin=dict(l=52, r=52, t=24, b=34),
-                plot_bgcolor="white",
-                paper_bgcolor="white",
+                margin=dict(l=52, r=52, t=24, b=38),
+                plot_bgcolor="white", paper_bgcolor="white",
                 font=dict(color="#142638", size=10),
-                legend=dict(
-                    orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5,
-                    font=dict(color="#142638", size=10)
-                ),
+                legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5),
                 hovermode="x unified"
             )
             fig_ec_tds.update_xaxes(
-                showgrid=False,
-                tickformat="%H:%M:%S<br>%d %b %Y",
-                nticks=6,
-                tickfont=dict(color="#142638", size=9),
-                automargin=True
+                tickmode="array", tickvals=tick_vals, ticktext=tick_text,
+                showgrid=False, tickfont=dict(color="#142638", size=9), automargin=True
             )
             fig_ec_tds.update_yaxes(
-                title_text="EC (µS/cm)",
-                title_font=dict(color="#142638", size=10),
-                title_standoff=6,
-                tickfont=dict(color="#142638", size=9),
-                range=[0, 1200],
-                dtick=300,
-                gridcolor="#e2e8f0",
-                automargin=True,
-                secondary_y=False
+                title_text="EC (µS/cm)", range=[0, 1200], dtick=300,
+                gridcolor="#e2e8f0", automargin=True, secondary_y=False
             )
             fig_ec_tds.update_yaxes(
-                title_text="TDS (ppm)",
-                title_font=dict(color="#142638", size=10),
-                title_standoff=6,
-                tickfont=dict(color="#142638", size=9),
-                range=[0, 600],
-                dtick=150,
-                showgrid=False,
-                automargin=True,
-                secondary_y=True
+                title_text="TDS (ppm)", range=[0, 600], dtick=150,
+                showgrid=False, automargin=True, secondary_y=True
             )
-
             st.plotly_chart(fig_ec_tds, use_container_width=True, theme=None)
 
     with g_kanan:
         with st.container(border=True):
             st.markdown('<div class="chart-title">TREN KEKERUHAN</div>', unsafe_allow_html=True)
+            turb_max = float(pd.to_numeric(df_s["Turbidity"], errors="coerce").max())
+            y_turb_top = max(6.0, turb_max * 1.15) if pd.notna(turb_max) else 6.0
+
             fig_turb = go.Figure()
             fig_turb.add_trace(
                 go.Scatter(
-                    x=df_chart["Waktu_WIB"], y=df_chart["Turbidity"],
+                    x=x_idx, y=df_s["Turbidity"], customdata=hover_waktu,
                     mode="lines+markers", name="Turbidity",
-                    line=dict(color="#7d3c98", width=2.2, shape="spline"),
-                    marker=dict(size=4, color="#7d3c98")
+                    line=dict(color="#7d3c98", width=2.0, shape="linear"),
+                    marker=dict(size=5, color="#7d3c98"),
+                    hovertemplate="%{customdata}<br><b>Turbidity</b>: %{y:.2f} NTU<extra></extra>"
                 )
             )
             fig_turb.update_layout(
                 height=tinggi_chart,
-                margin=dict(l=50, r=20, t=24, b=34),
-                plot_bgcolor="white",
-                paper_bgcolor="white",
+                margin=dict(l=50, r=20, t=24, b=38),
+                plot_bgcolor="white", paper_bgcolor="white",
                 font=dict(color="#142638", size=10),
-                showlegend=False,
-                hovermode="x unified"
+                showlegend=False, hovermode="closest"
             )
             fig_turb.update_xaxes(
-                showgrid=False,
-                tickformat="%H:%M:%S<br>%d %b %Y",
-                nticks=6,
-                tickfont=dict(color="#142638", size=9),
-                automargin=True
+                tickmode="array", tickvals=tick_vals, ticktext=tick_text,
+                showgrid=False, tickfont=dict(color="#142638", size=9), automargin=True
             )
             fig_turb.update_yaxes(
-                title_text="Kekeruhan (NTU)",
-                title_font=dict(color="#142638", size=10),
-                title_standoff=6,
-                tickfont=dict(color="#142638", size=9),
-                range=[0, 6],
-                dtick=2,
-                gridcolor="#e2e8f0",
-                automargin=True
+                title_text="Kekeruhan (NTU)", range=[0, y_turb_top],
+                gridcolor="#e2e8f0", automargin=True
             )
-
             st.plotly_chart(fig_turb, use_container_width=True, theme=None)
 
     with st.container(border=True):
@@ -736,53 +744,39 @@ def render_grafik_tren(df_chart, tinggi_chart=250):
             '<div style="text-align:center;font-weight:600;font-size:0.95rem;color:#2b7bb9;margin-bottom:2px;">Suhu</div>',
             unsafe_allow_html=True
         )
-        suhu_series = pd.to_numeric(df_chart["Suhu"], errors="coerce") if "Suhu" in df_chart.columns else pd.Series(dtype=float)
+        suhu_series = (
+            pd.to_numeric(df_s["Suhu"], errors="coerce")
+            if "Suhu" in df_s.columns
+            else pd.Series([float("nan")] * len(df_s))
+        )
         fig_suhu = go.Figure()
         fig_suhu.add_trace(
             go.Scatter(
-                x=df_chart["Waktu_WIB"],
-                y=suhu_series,
-                mode="lines+markers",
-                name="Suhu",
-                line=dict(color="#c0392b", width=1.6),
+                x=x_idx, y=suhu_series, customdata=hover_waktu,
+                mode="lines+markers", name="Suhu",
+                line=dict(color="#c0392b", width=1.6, shape="linear"),
                 marker=dict(size=6, color="#c0392b"),
-                hovertemplate="%{x|%d %b %Y %H:%M:%S WIB}<br><b>Suhu</b>: %{y:.1f} °C<extra></extra>"
+                hovertemplate="%{customdata}<br><b>Suhu</b>: %{y:.1f} °C<extra></extra>"
             )
         )
         fig_suhu.update_layout(
             height=tinggi_chart,
             margin=dict(l=52, r=20, t=12, b=42),
-            plot_bgcolor="#ffffff",
-            paper_bgcolor="#ffffff",
+            plot_bgcolor="#ffffff", paper_bgcolor="#ffffff",
             font=dict(color="#2b7bb9", size=10),
-            showlegend=False,
-            hovermode="closest"
+            showlegend=False, hovermode="closest"
         )
         fig_suhu.update_xaxes(
-            title_text="Date",
-            title_font=dict(color="#2b7bb9", size=11, weight="bold"),
-            showgrid=False,
-            showline=True,
-            linecolor="#94a3b8",
-            linewidth=1,
-            tickformat="%d %b",
-            nticks=6,
-            tickfont=dict(color="#334155", size=9.5),
-            automargin=True
+            title_text="Date", title_font=dict(color="#2b7bb9", size=11, weight="bold"),
+            tickmode="array", tickvals=tick_vals, ticktext=tick_text,
+            showgrid=False, showline=True, linecolor="#94a3b8",
+            tickfont=dict(color="#334155", size=9.5), automargin=True
         )
         fig_suhu.update_yaxes(
-            title_text="Suhu",
-            title_font=dict(color="#2b7bb9", size=11, weight="bold"),
-            autorange=True,
-            tickformat=".1f",
-            showgrid=True,
-            gridcolor="#e2e8f0",
-            gridwidth=1,
-            showline=True,
-            linecolor="#94a3b8",
-            linewidth=1,
-            tickfont=dict(color="#334155", size=9.5),
-            automargin=True
+            title_text="Suhu", title_font=dict(color="#2b7bb9", size=11, weight="bold"),
+            autorange=True, tickformat=".1f",
+            showgrid=True, gridcolor="#e2e8f0", showline=True, linecolor="#94a3b8",
+            tickfont=dict(color="#334155", size=9.5), automargin=True
         )
         st.plotly_chart(fig_suhu, use_container_width=True, theme=None)
 
