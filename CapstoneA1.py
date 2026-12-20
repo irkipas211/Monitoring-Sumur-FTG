@@ -386,6 +386,26 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
     padding-left: 2px;
     line-height: 1.2;
 }
+.ts-panel-header {
+    background: #2b7bb9;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.82rem;
+    padding: 6px 10px;
+    border-radius: 6px 6px 0 0;
+    margin: -8px -10px 8px -10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.ts-panel-footer {
+    text-align: right;
+    font-size: 0.72rem;
+    color: #c0392b;
+    font-weight: 700;
+    margin-top: -4px;
+    padding-right: 4px;
+}
 .compact-footer {
     text-align: center;
     margin-top: 6px;
@@ -616,140 +636,127 @@ def render_kartu_sensor(judul, ikon_svg, nilai_str, nilai_angka, maks_skala, bat
 </div>"""
     st.markdown(html_kartu, unsafe_allow_html=True)
 
-def render_grafik_tren(df_chart, tinggi_chart=270):
-    g_kiri, g_kanan = st.columns(2)
+def _bangun_fig_thingspeak(df_chart, kolom, judul_y, warna_garis, batas_garis=None, tinggi=255):
+    """Membantu menyusun grafik bergaya panel ThingSpeak yang bersih dan jelas."""
+    fig = go.Figure()
+    x_vals = df_chart["Waktu_WIB"] if not df_chart.empty else []
+    y_vals = df_chart[kolom] if not df_chart.empty else []
 
-    with g_kiri:
+    fig.add_trace(
+        go.Scatter(
+            x=x_vals,
+            y=y_vals,
+            mode="lines+markers",
+            name=judul_y,
+            line=dict(color=warna_garis, width=1.8),
+            marker=dict(size=5, color=warna_garis, line=dict(width=0.5, color="#ffffff")),
+            hovertemplate="%{x|%d %b %Y %H:%M:%S WIB}<br><b>" + judul_y + "</b>: %{y:.2f}<extra></extra>"
+        )
+    )
+
+    if batas_garis is not None:
+        fig.add_hline(
+            y=batas_garis,
+            line_dash="dot",
+            line_color="#1e293b",
+            line_width=1.0,
+            opacity=0.55,
+            annotation_text=f"Batas {batas_garis}",
+            annotation_position="top right",
+            annotation_font=dict(size=9, color="#334155")
+        )
+
+    y_max_data = float(pd.to_numeric(y_vals, errors="coerce").max()) if not df_chart.empty else 0.0
+    if pd.isna(y_max_data):
+        y_max_data = 0.0
+    y_atas = max(y_max_data * 1.15, (batas_garis * 1.25) if batas_garis else 1.0, 1.0)
+
+    fig.update_layout(
+        height=tinggi,
+        margin=dict(l=52, r=18, t=24, b=42),
+        plot_bgcolor="#ffffff",
+        paper_bgcolor="#ffffff",
+        font=dict(color="#142638", size=10),
+        showlegend=False,
+        hovermode="closest"
+    )
+    fig.update_xaxes(
+        title_text="Date (WIB)",
+        title_font=dict(color="#142638", size=10),
+        showgrid=False,
+        showline=True,
+        linecolor="#94a3b8",
+        linewidth=1,
+        tickformat="%H:%M<br>%d %b",
+        nticks=6,
+        tickfont=dict(color="#334155", size=9),
+        automargin=True
+    )
+    fig.update_yaxes(
+        title_text=judul_y,
+        title_font=dict(color="#142638", size=10),
+        range=[0, y_atas],
+        showgrid=True,
+        gridcolor="#e2e8f0",
+        gridwidth=1,
+        showline=True,
+        linecolor="#94a3b8",
+        linewidth=1,
+        tickfont=dict(color="#334155", size=9),
+        automargin=True
+    )
+    return fig
+
+def render_grafik_tren(df_chart, tinggi_chart=250):
+    """Menampilkan panel grafik gaya ThingSpeak (TDS, EC, dan Turbidity) secara terpisah agar jelas."""
+    r1_kiri, r1_kanan = st.columns(2)
+
+    with r1_kiri:
         with st.container(border=True):
             st.markdown(
-                '<div style="background:#2b7bb9;color:#fff;font-weight:700;font-size:0.82rem;'
-                'padding:6px 10px;border-radius:6px 6px 0 0;margin:-8px -10px 8px -10px;">'
-                'Field 1 &amp; 2 Chart — Tren EC &amp; TDS</div>',
+                '<div class="ts-panel-header"><span>Field 1 Chart</span><span>Total Dissolved Solid</span></div>',
                 unsafe_allow_html=True
             )
-            fig_ec_tds = make_subplots(specs=[[{"secondary_y": True}]])
-
-            fig_ec_tds.add_trace(
-                go.Scatter(
-                    x=df_chart["Waktu_WIB"], y=df_chart["EC"],
-                    mode="lines+markers", name="EC (µS/cm)",
-                    line=dict(color="#2980b9", width=1.8),
-                    marker=dict(size=5, color="#2980b9")
-                ),
-                secondary_y=False
-            )
-            fig_ec_tds.add_trace(
-                go.Scatter(
-                    x=df_chart["Waktu_WIB"], y=df_chart["TDS"],
-                    mode="lines+markers", name="TDS (ppm)",
-                    line=dict(color="#c0392b", width=1.8),
-                    marker=dict(size=5, color="#c0392b")
-                ),
-                secondary_y=True
-            )
-
-            fig_ec_tds.add_hline(
-                y=BATAS_EC, line_dash="dot", line_color="#2980b9",
-                line_width=1, opacity=0.55, secondary_y=False
-            )
-
-            fig_ec_tds.update_layout(
-                height=tinggi_chart,
-                margin=dict(l=48, r=48, t=28, b=36),
-                plot_bgcolor="#ffffff",
-                paper_bgcolor="#ffffff",
-                font=dict(color="#142638", size=10),
-                legend=dict(
-                    orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5,
-                    font=dict(color="#142638", size=10)
-                ),
-                hovermode="x unified"
-            )
-            fig_ec_tds.update_xaxes(
-                showgrid=False,
-                showline=True, linecolor="#cbd5e1",
-                tickformat="%H:%M<br>%d %b",
-                tickfont=dict(color="#334155", size=9),
-                automargin=True
-            )
-            fig_ec_tds.update_yaxes(
-                title_text="EC (µS/cm)",
-                title_font=dict(color="#2980b9", size=10),
-                rangemode="tozero", autorange=True,
-                showgrid=True, gridcolor="#e5e7eb", gridwidth=1,
-                tickfont=dict(color="#334155", size=9),
-                automargin=True,
-                secondary_y=False
-            )
-            fig_ec_tds.update_yaxes(
-                title_text="TDS (ppm)",
-                title_font=dict(color="#c0392b", size=10),
-                rangemode="tozero", autorange=True,
-                showgrid=False,
-                tickfont=dict(color="#334155", size=9),
-                automargin=True,
-                secondary_y=True
-            )
-
-            st.plotly_chart(fig_ec_tds, use_container_width=True, theme=None)
             st.markdown(
-                '<div style="text-align:right;font-size:0.72rem;color:#c0392b;font-weight:600;'
-                'margin-top:-6px;padding-right:4px;">ThingSpeak.com</div>',
+                '<div style="text-align:center;font-weight:700;font-size:0.9rem;color:#142638;margin-bottom:2px;">Total Dissolved Solid</div>',
                 unsafe_allow_html=True
             )
+            fig_tds = _bangun_fig_thingspeak(
+                df_chart, "TDS", "TDS (ppm)", "#c0392b", batas_garis=BATAS_TDS, tinggi=tinggi_chart
+            )
+            st.plotly_chart(fig_tds, use_container_width=True, theme=None)
+            st.markdown('<div class="ts-panel-footer">ThingSpeak.com</div>', unsafe_allow_html=True)
 
-    with g_kanan:
+    with r1_kanan:
         with st.container(border=True):
             st.markdown(
-                '<div style="background:#2b7bb9;color:#fff;font-weight:700;font-size:0.82rem;'
-                'padding:6px 10px;border-radius:6px 6px 0 0;margin:-8px -10px 8px -10px;">'
-                'Field 3 Chart — Kekeruhan (Turbidity)</div>',
+                '<div class="ts-panel-header"><span>Field 2 Chart</span><span>Electric Conductivity</span></div>',
                 unsafe_allow_html=True
             )
-            fig_turb = go.Figure()
-            fig_turb.add_trace(
-                go.Scatter(
-                    x=df_chart["Waktu_WIB"], y=df_chart["Turbidity"],
-                    mode="lines+markers", name="Turbidity",
-                    line=dict(color="#c0392b", width=1.8),
-                    marker=dict(size=5, color="#c0392b")
-                )
-            )
-            fig_turb.add_hline(
-                y=BATAS_TURBIDITY, line_dash="dot", line_color="#7d3c98",
-                line_width=1, opacity=0.65
-            )
-            fig_turb.update_layout(
-                height=tinggi_chart,
-                margin=dict(l=48, r=20, t=28, b=36),
-                plot_bgcolor="#ffffff",
-                paper_bgcolor="#ffffff",
-                font=dict(color="#142638", size=10),
-                showlegend=False,
-                hovermode="x unified"
-            )
-            fig_turb.update_xaxes(
-                showgrid=False,
-                showline=True, linecolor="#cbd5e1",
-                tickformat="%H:%M<br>%d %b",
-                tickfont=dict(color="#334155", size=9),
-                automargin=True
-            )
-            fig_turb.update_yaxes(
-                title_text="Turbidity (NTU)",
-                title_font=dict(color="#c0392b", size=10),
-                rangemode="tozero", autorange=True,
-                showgrid=True, gridcolor="#e5e7eb", gridwidth=1,
-                tickfont=dict(color="#334155", size=9),
-                automargin=True
-            )
-
-            st.plotly_chart(fig_turb, use_container_width=True, theme=None)
             st.markdown(
-                '<div style="text-align:right;font-size:0.72rem;color:#c0392b;font-weight:600;'
-                'margin-top:-6px;padding-right:4px;">ThingSpeak.com</div>',
+                '<div style="text-align:center;font-weight:700;font-size:0.9rem;color:#142638;margin-bottom:2px;">Electric Conductivity</div>',
                 unsafe_allow_html=True
             )
+            fig_ec = _bangun_fig_thingspeak(
+                df_chart, "EC", "EC (µS/cm)", "#c0392b", batas_garis=BATAS_EC, tinggi=tinggi_chart
+            )
+            st.plotly_chart(fig_ec, use_container_width=True, theme=None)
+            st.markdown('<div class="ts-panel-footer">ThingSpeak.com</div>', unsafe_allow_html=True)
+
+    with st.container(border=True):
+        st.markdown(
+            '<div class="ts-panel-header"><span>Field 3 Chart</span><span>Kekeruhan (Turbidity)</span></div>',
+            unsafe_allow_html=True
+        )
+        st.markdown(
+            '<div style="text-align:center;font-weight:700;font-size:0.9rem;color:#142638;margin-bottom:2px;">Turbidity</div>',
+            unsafe_allow_html=True
+        )
+        fig_turb = _bangun_fig_thingspeak(
+            df_chart, "Turbidity", "Turbidity (NTU)", "#7d3c98", batas_garis=BATAS_TURBIDITY, tinggi=tinggi_chart
+        )
+        st.plotly_chart(fig_turb, use_container_width=True, theme=None)
+        st.markdown('<div class="ts-panel-footer">ThingSpeak.com</div>', unsafe_allow_html=True)
 
 # ==========================================
 # 6. KONTROL SIDEBAR
@@ -1126,7 +1133,7 @@ if (window.parent && window.parent.AndroidAlarmBridge) {
 
         # Bagian Grafik Data Log
         st.markdown("### Grafik Tren Data Log")
-        render_grafik_tren(df_filtered, tinggi_chart=270)
+        render_grafik_tren(df_filtered, tinggi_chart=250)
 
         # Bagian Tabel Log Data
         st.markdown("### Tabel Data Log")
