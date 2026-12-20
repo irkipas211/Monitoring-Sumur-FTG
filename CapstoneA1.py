@@ -3,7 +3,6 @@ import streamlit.components.v1 as components
 import pandas as pd
 import requests
 import plotly.graph_objects as go
-from plotly.subplots import make_subplots
 import math
 import calendar
 from datetime import datetime
@@ -658,38 +657,47 @@ def render_grafik_tren(df_chart, tinggi_chart=250):
     with g_kiri:
         with st.container(border=True):
             st.markdown('<div class="chart-title">TREN EC DAN TDS</div>', unsafe_allow_html=True)
-            fig_ec_tds = make_subplots(specs=[[{"secondary_y": True}]])
+            fig_ec_tds = go.Figure()
 
-            fig_ec_tds.add_hrect(y0=600, y1=1000, fillcolor="rgba(41, 128, 185, 0.12)", line_width=0, secondary_y=False)
-            fig_ec_tds.add_hrect(y0=600, y1=800, fillcolor="rgba(39, 174, 96, 0.10)", line_width=0, secondary_y=False)
+            ec_tds_max = float(
+                pd.concat([
+                    pd.to_numeric(df_s["EC"], errors="coerce"),
+                    pd.to_numeric(df_s["TDS"], errors="coerce")
+                ]).max()
+            )
+            y_top = max(1200.0, ec_tds_max * 1.1) if pd.notna(ec_tds_max) else 1200.0
+
+            fig_ec_tds.add_hrect(y0=600, y1=1000, fillcolor="rgba(41, 128, 185, 0.12)", line_width=0)
+            fig_ec_tds.add_hrect(y0=300, y1=600, fillcolor="rgba(39, 174, 96, 0.10)", line_width=0)
 
             fig_ec_tds.add_trace(
                 go.Scatter(
                     x=x_idx, y=df_s["EC"], customdata=hover_waktu,
-                    mode="lines+markers", name="EC",
-                    line=dict(color="#2980b9", width=2.0, shape="linear"),
+                    mode="lines+markers", name="EC (µS/cm)",
+                    line=dict(color="#2980b9", width=2.2, shape="linear"),
                     marker=dict(size=4.5, color="#2980b9"),
                     hovertemplate="%{customdata}<br><b>EC</b>: %{y:.2f} µS/cm<extra></extra>"
-                ),
-                secondary_y=False
+                )
             )
             fig_ec_tds.add_trace(
                 go.Scatter(
                     x=x_idx, y=df_s["TDS"], customdata=hover_waktu,
-                    mode="lines+markers", name="TDS",
-                    line=dict(color="#27ae60", width=2.0, shape="linear"),
+                    mode="lines+markers", name="TDS (ppm)",
+                    line=dict(color="#27ae60", width=2.2, shape="linear"),
                     marker=dict(size=4.5, color="#27ae60"),
                     hovertemplate="%{customdata}<br><b>TDS</b>: %{y:.2f} ppm<extra></extra>"
-                ),
-                secondary_y=True
+                )
             )
 
             fig_ec_tds.update_layout(
                 height=tinggi_chart,
-                margin=dict(l=52, r=52, t=24, b=38),
+                margin=dict(l=52, r=20, t=24, b=38),
                 plot_bgcolor="white", paper_bgcolor="white",
                 font=dict(color="#142638", size=10),
-                legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5),
+                legend=dict(
+                    orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5,
+                    font=dict(color="#142638", size=10)
+                ),
                 hovermode="x unified"
             )
             fig_ec_tds.update_xaxes(
@@ -697,12 +705,11 @@ def render_grafik_tren(df_chart, tinggi_chart=250):
                 showgrid=False, tickfont=dict(color="#142638", size=9), automargin=True
             )
             fig_ec_tds.update_yaxes(
-                title_text="EC (µS/cm)", range=[0, 1200], dtick=300,
-                gridcolor="#e2e8f0", automargin=True, secondary_y=False
-            )
-            fig_ec_tds.update_yaxes(
-                title_text="TDS (ppm)", range=[0, 600], dtick=150,
-                showgrid=False, automargin=True, secondary_y=True
+                title_text="EC (µS/cm) / TDS (ppm)",
+                range=[0, y_top],
+                dtick=300 if y_top <= 1200 else None,
+                gridcolor="#e2e8f0",
+                automargin=True
             )
             st.plotly_chart(fig_ec_tds, use_container_width=True, theme=None)
 
